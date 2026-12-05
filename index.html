@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAMPAO · Calculadora de mezclas</title>
+<meta name="description" content="Calculadora de mezclas para lavar carros y motos: cuánto producto, cuánta agua y dónde usarlo.">
+<meta name="theme-color" content="#0b3a8c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SAMPAO">
+<meta property="og:title" content="SAMPAO · Calculadora de mezclas">
+<meta property="og:description" content="Cuánto producto y cuánta agua poner al lavar el carro o la moto.">
+<meta property="og:image" content="https://elmoraso84.github.io/sampao/icon-512.png">
+<meta property="og:url" content="https://elmoraso84.github.io/sampao/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool, very simple, used with wet hands
+   IDEA a graduated mixing jug: product at the bottom, water up to the line
+   PICTURE the jug drawn large beside the two big numbers
+   COLOUR white ground, deep blue #0b3a8c, water blue #3aa0ff, product magenta #e8197d
+   TYPE Barlow Condensed for numbers + Barlow for text
+   LAYOUT two steps then the result; on phone one column with the result last and a slim bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07142e);--ink:light-dark(#0c1730,#eaf1ff);--soft:light-dark(#4f5b75,#a8b6d6);--deep:light-dark(#0b3a8c,#0f2a63);--panel:light-dark(#f1f5fc,#0e1f44);--line:light-dark(#cfd9ea,#24396b);--water:#3aa0ff;--prod:#e8197d}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--deep);color:#fff;padding:20px max(5vw,16px)}
+h1{font:700 clamp(32px,6vw,44px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+header p{margin:6px 0 0;color:#cfe0ff}
+main{display:grid;gap:20px;padding:20px max(5vw,16px) 28px;max-width:760px;margin:0 auto}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+h2{font:700 26px/1.15 "Barlow Condensed",sans-serif;margin:0 0 4px}
+.hint{color:var(--soft);font-size:16px;margin:0 0 14px}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px}
+.chips button{font:700 26px/1 "Barlow Condensed",sans-serif;min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.free{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap;font-weight:600}
+.free input{font:700 26px "Barlow Condensed",sans-serif;height:60px;width:7.5ch;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:0 12px}
+.card{background:var(--deep);color:#fff;border-radius:22px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,160px);gap:18px;align-items:center}
+.step{display:grid;gap:2px}
+.lbl{font-size:18px;font-weight:600;color:#dbe7ff;display:flex;gap:8px;align-items:center}
+.n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 18px "Barlow Condensed",sans-serif;flex:none}
+.num{font:700 clamp(54px,12vw,86px)/.95 "Barlow Condensed",sans-serif;white-space:nowrap}
+.num small{font-size:.42em;margin-left:4px}
+.sub{font-size:16px;color:#cfe0ff}
+.big{display:grid;gap:18px}
+.jug{height:250px}
+.jug svg{width:100%;height:100%;display:block}
+.foot{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.25);padding-top:12px;font-size:16px;color:#e6eeff}
+.safe{border-left:6px solid var(--prod);font-size:17px}
+.safe p{margin:0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--deep);color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:none;gap:16px;justify-content:center;flex-wrap:wrap;font:700 24px/1.1 "Barlow Condensed",sans-serif;box-shadow:0 -4px 16px rgba(0,0,0,.25)}
+.bar span{white-space:nowrap}
+@media(max-width:600px){.bar.on{display:flex}body{padding-bottom:70px}.card{grid-template-columns:minmax(0,1fr) 96px;padding:18px}.jug{height:200px}}
+.scale{position:relative;height:22px;border-radius:11px;background:linear-gradient(90deg,#d7263d 0%,#f28c28 20%,#f6d743 38%,#3cbf6e 50%,#2f8fe0 64%,#3b4fd8 82%,#6a2fb5 100%);margin:16px 0 6px}
+.mark{position:absolute;top:-7px;width:8px;height:36px;margin-left:-4px;border-radius:4px;background:var(--ink);border:2px solid var(--bg);transition:left .3s}
+.ticks{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+.phres{margin-top:14px;border-radius:16px;padding:16px;background:var(--bg);border:2px solid var(--line)}
+.phres h3{font:700 30px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+.phres h3 i{width:20px;height:20px;border-radius:50%;flex:none}
+.phres p{margin:0 0 10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.cols h4{margin:0 0 4px;font-size:18px}
+.cols ul{margin:0;padding-left:20px}
+.ok h4{color:light-dark(#11793f,#5fe39a)}
+.no h4{color:light-dark(#b3122e,#ff7d8f)}
+.share h2{margin-bottom:12px}
+.sbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:14px;font:700 22px "Barlow Condensed",sans-serif;text-decoration:none;cursor:pointer;border:0;width:100%}
+.wa{background:#1fa855;color:#fff}
+.cp{background:var(--deep);color:#fff;margin-top:10px}
+.link{margin-top:10px;width:100%;font:16px Barlow,sans-serif;height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){.lay{transition:y .35s ease,height .35s ease}}
+</style>
+</head>
+<body>
+<header>
+<h1>SAMPAO</h1>
+<p>Calculadora de mezclas para lavar carros y motos: cuánto producto, cuánta agua y dónde usarlo.</p>
+</header>
+<main>
+<section class="box">
+<h2>1. ¿Qué dice la etiqueta?</h2>
+<p class="hint">Busca en el envase un número como “1:128” o “1:50”.</p>
+<div class="chips" id="ratios"></div>
+<div class="free"><label for="ratio">Otro número:</label><span>1 :</span><input id="ratio" type="number" inputmode="decimal" min="1" step="any"></div>
+</section>
+
+<section class="box">
+<h2>2. ¿Cuánta mezcla quieres hacer?</h2>
+<p class="hint">Lo que quieres que quede en la botella o el balde.</p>
+<div class="chips" id="sizes"></div>
+<div class="free"><label for="qty">Otra cantidad:</label><input id="qty" type="number" inputmode="numeric" min="1" step="any"><span>ml</span></div>
+</section>
+
+<section class="box">
+<h2>3. ¿Qué pH dice la etiqueta?</h2>
+<p class="hint">Busca “pH” en el envase o en la ficha técnica. Toca una opción o escribe el número (de 0 a 14).</p>
+<div class="chips" id="phs"></div>
+<div class="free"><label for="ph">Número de pH:</label><input id="ph" type="number" inputmode="decimal" min="0" max="14" step="0.1"></div>
+<div class="scale" aria-hidden="true"><div class="mark" id="mark"></div></div>
+<div class="ticks" aria-hidden="true"><span>0 ácido</span><span>7 neutro</span><span>14 alcalino</span></div>
+<div class="phres" id="phres" aria-live="polite"></div>
+</section>
+
+<section aria-live="polite" id="out">
+<div class="card">
+<div class="big">
+<div class="step"><div class="lbl"><span class="n" style="background:var(--prod)">1</span>Pon de producto</div><div class="num" id="oP">–</div></div>
+<div class="step"><div class="lbl"><span class="n" style="background:var(--water)">2</span>Agrega de agua</div><div class="num" id="oW">–</div><div class="sub" id="sW"></div></div>
+</div>
+<div class="jug"><svg id="jug" viewBox="0 0 170 260" role="img" aria-label="Vaso medidor con producto abajo y agua arriba"></svg></div>
+<div class="foot" id="foot"></div>
+</div>
+</section>
+
+<section class="box share">
+<h2>Compartir SAMPAO</h2>
+<a class="sbtn wa" href="https://wa.me/?text=Mira%20SAMPAO%2C%20la%20calculadora%20para%20saber%20cu%C3%A1nto%20producto%20y%20cu%C3%A1nta%20agua%20poner%20al%20lavar%20el%20carro%20o%20la%20moto%3A%20https%3A//elmoraso84.github.io/sampao/" target="_blank" rel="noopener"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Enviar por WhatsApp</a>
+<button type="button" class="sbtn cp" id="copyLink">Copiar enlace</button>
+<input class="link" id="linkTxt" readonly value="https://elmoraso84.github.io/sampao/" aria-label="Enlace de SAMPAO">
+</section>
+
+<section class="box safe">
+<p><b>Importante:</b> esto es una guía general. Sigue siempre la etiqueta del fabricante y prueba primero en una zona pequeña. No uses la mezcla al sol ni sobre superficies calientes, no dejes que se seque, enjuaga bien y usa guantes con productos ácidos o alcalinos fuertes. Nunca mezcles productos entre sí.</p>
+</section>
+</main>
+<div class="bar" id="bar" aria-hidden="true"><span id="bP"></span><span id="bW"></span></div>
+
+<script>
+{
+const RATIOS=[10,20,50,100,128];
+const SIZES=[[500,'500 ml'],[1000,'1 litro'],[2000,'2 litros'],[5000,'5 litros']];
+const $=id=>document.getElementById(id);
+let st={r:128,q:1000,ph:null,pc:null};
+const PHB=[['acid','Ácido'],['neu','Neutro'],['alk','Alcalino'],['nose','No sé']];
+const PH={
+ sacid:{t:'Ácido fuerte',c:'#d7263d',d:'Muy agresivo. Úsalo solo donde el fabricante lo indique, por poco tiempo y enjuagando muy bien.',ok:['Rines muy sucios con polvo de freno pegado, solo si el rin lo permite','Quitar sarro, óxido o cal en partes metálicas que lo admitan'],no:['Pintura y plásticos','Aluminio pulido o sin pintar, cromo y rines anodizados','Superficies calientes o al sol','Dejarlo secar']},
+ acid:{t:'Ácido',c:'#f28c28',d:'Sirve para quitar minerales y manchas de agua dura que el jabón normal no quita.',ok:['Vidrios con manchas de agua o sarro','Descontaminar la pintura de manchas de agua (por poco tiempo)','Rines con polvo de freno, si el rin lo permite'],no:['Dejarlo mucho tiempo sobre la pintura','Cromo, aluminio pulido y metales sin protección','Mezclarlo con otros productos']},
+ neu:{t:'Neutro',c:'#3cbf6e',d:'Es el más suave y seguro. Ideal para el lavado de rutina.',ok:['Lavado general de carrocería y pintura','Vidrios, plásticos y gomas','Carros y motos con cera, sellador o recubrimiento cerámico'],no:['No quita bien grasa pesada ni suciedad del motor: para eso hace falta un alcalino']},
+ alk:{t:'Alcalino',c:'#2f8fe0',d:'Limpia grasa y suciedad más fuerte que un neutro.',ok:['Prelavado (espuma) para aflojar el barro','Insectos y suciedad del frente','Plásticos e interiores, si la etiqueta lo permite'],no:['Usarlo seguido en la pintura: puede quitar la cera o el sellador','Dejarlo secar sobre la pintura','Cuero, salvo que la etiqueta lo permita']},
+ salk:{t:'Alcalino fuerte',c:'#6a2fb5',d:'Desengrasante fuerte para la suciedad más pesada. Úsalo con guantes y enjuaga muy bien.',ok:['Llantas y pasos de rueda','Motor, chasis y cadena o bajos de la moto','Grasa y aceite pesado'],no:['Aluminio pulido o sin pintar y magnesio','Plásticos delicados, cuero y tapicería','Pintura, salvo que se enjuague enseguida','Superficies calientes']}
+};
+try{const s=JSON.parse(localStorage.getItem('mezclas2')||'null');if(s&&s.r>0&&s.q>0)st=Object.assign(st,s)}catch(e){}
+
+const n=v=>v<10?v.toFixed(1):v<100?(Math.round(v*10)/10).toString():Math.round(v).toString();
+const ml=v=>v>=1000&&v%1000===0?(v/1000)+(v===1000?' litro':' litros'):n(v)+' ml';
+
+$('ratios').innerHTML=RATIOS.map(r=>`<button type="button" data-r="${r}">1:${r}</button>`).join('');
+$('phs').innerHTML=PHB.map(([k,l])=>`<button type="button" data-p="${k}">${l}</button>`).join('');
+function phCat(){
+  const v=st.ph;
+  if(v!=null&&v>=0&&v<=14)return v<3?'sacid':v<6.5?'acid':v<=7.5?'neu':v<=11?'alk':'salk';
+  return st.pc==='nose'?null:st.pc;
+}
+function phRender(){
+  for(const b of document.querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',b.dataset.p===st.pc);
+  if(document.activeElement!==$('ph'))$('ph').value=st.ph??'';
+  const k=phCat(),m=$('mark'),out=$('phres');
+  if(st.ph!=null&&(st.ph<0||st.ph>14)){m.style.display='none';out.innerHTML='<p>El pH va de 0 a 14. Revisa el número.</p>';return}
+  if(!k){m.style.display='none';out.innerHTML='<p><b>Si la etiqueta no dice el pH</b>, usa el producto solo en las partes que indique el fabricante. Si dice “seguro para cera” o “pH neutro”, es neutro.</p>';return}
+  const pos=st.ph!=null?st.ph:{acid:4.5,neu:7,alk:9.5}[k];
+  m.style.display='block';m.style.left=(pos/14*100)+'%';
+  const x=PH[k],li=a=>a.map(s=>`<li>${s}</li>`).join('');
+  const extra=st.ph==null&&k!=='neu'?`<p>Si el número es ${k==='acid'?'menor de 3':'mayor de 11'}, es <b>${k==='acid'?'ácido':'alcalino'} fuerte</b>: escríbelo arriba para ver más cuidados.</p>`:'';
+  out.innerHTML=`<h3><i style="background:${x.c}"></i>${x.t}${st.ph!=null?' · pH '+st.ph:''}</h3><p>${x.d}</p>${extra}<div class="cols"><div class="ok"><h4>Sirve para</h4><ul>${li(x.ok)}</ul></div><div class="no"><h4>Evita</h4><ul>${li(x.no)}</ul></div></div>`;
+}
+$('sizes').innerHTML=SIZES.map(([v,l])=>`<button type="button" data-q="${v}">${l}</button>`).join('');
+
+function jug(p,total){
+  const top=24,bot=244,H=bot-top,cap=total*1.12;
+  const hw=H*(total/cap),hp=total>0?Math.max(H*(p/cap),4):0;
+  const shape=`M24 ${top} H146 L140 ${bot-8} Q139 ${bot} 131 ${bot} H39 Q31 ${bot} 30 ${bot-8} Z`;
+  const yT=bot-hw;
+  $('jug').innerHTML=`<defs><clipPath id="cj"><path d="${shape}"/></clipPath></defs>
+  <g clip-path="url(#cj)"><rect width="170" height="260" fill="#fff" fill-opacity=".08"/>
+  <rect class="lay" x="0" y="${yT}" width="170" height="${hw}" fill="#3aa0ff"/>
+  <rect class="lay" x="0" y="${bot-hp}" width="170" height="${hp}" fill="#e8197d"/>
+  <rect x="120" width="10" height="260" fill="#fff" fill-opacity=".18"/></g>
+  <path d="${shape}" fill="none" stroke="#fff" stroke-width="3"/>
+  <path d="M146 ${top+20} q22 4 20 40 q-2 40 -24 46" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <line x1="18" x2="152" y1="${yT}" y2="${yT}" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/>`;
+}
+
+function render(){
+  for(const b of document.querySelectorAll('[data-r]'))b.setAttribute('aria-pressed',+b.dataset.r===st.r);
+  for(const b of document.querySelectorAll('[data-q]'))b.setAttribute('aria-pressed',+b.dataset.q===st.q);
+  if(document.activeElement!==$('ratio'))$('ratio').value=RATIOS.includes(st.r)?'':(st.r||'');
+  if(document.activeElement!==$('qty'))$('qty').value=SIZES.some(s=>s[0]===st.q)?'':(st.q||'');
+  if(!(st.r>0&&st.q>0)){
+    $('oP').textContent=$('oW').textContent='–';$('sW').textContent='';
+    $('foot').textContent='Escribe un número mayor que cero en los dos pasos.';
+    $('bar').classList.remove('on');jug(0,1);return;
+  }
+  const p=st.q/(st.r+1),w=st.q-p;
+  $('oP').innerHTML=n(p)+'<small>ml</small>';$('oW').innerHTML=n(w)+'<small>ml</small>';
+  $('sW').textContent='Hasta completar '+ml(st.q);
+  $('foot').textContent=`1:${st.r} quiere decir 1 parte de producto por cada ${st.r} partes de agua.`+(p<5?' Es poquito producto: mídelo con una jeringa o un vasito medidor.':'');
+  $('bP').textContent='Producto '+ml(p);$('bW').textContent='Agua '+ml(w);
+  $('bar').classList.add('on');
+  jug(p,st.q);
+  save();
+}
+function save(){try{localStorage.setItem('mezclas2',JSON.stringify(st))}catch(e){}}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.p){st.pc=b.dataset.p;st.ph=null;phRender();save();return}
+  if(b.dataset.r)st.r=+b.dataset.r;else if(b.dataset.q)st.q=+b.dataset.q;else return;
+  render();
+});
+$('ratio').addEventListener('input',e=>{st.r=parseFloat(e.target.value.replace(',','.'))||0;render()});
+$('qty').addEventListener('input',e=>{st.q=parseFloat(e.target.value.replace(',','.'))||0;render()});
+$('ph').addEventListener('input',e=>{const v=parseFloat(e.target.value.replace(',','.'));st.ph=isNaN(v)?null:v;st.pc=null;phRender();save()});
+$('copyLink').addEventListener('click',e=>{const b=e.currentTarget,done=m=>{b.textContent=m;setTimeout(()=>b.textContent='Copiar enlace',1800)};
+  try{navigator.clipboard.writeText($('linkTxt').value).then(()=>done('¡Enlace copiado!'),()=>{$('linkTxt').select();done('Mantén presionado el enlace para copiarlo')})}catch(err){$('linkTxt').select();done('Mantén presionado el enlace para copiarlo')}});
+if(navigator.share){const sb=document.createElement('button');sb.type='button';sb.className='sbtn cp';sb.textContent='Compartir por otra app';sb.addEventListener('click',()=>navigator.share({title:'SAMPAO',text:'Calculadora para saber cuánto producto y cuánta agua poner al lavar el carro o la moto',url:$('linkTxt').value}).catch(()=>{}));$('copyLink').after(sb)}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+$('linkTxt').addEventListener('focus',e=>e.target.select());
+render();phRender();
+}
+</script>
+</body>
+</html>
