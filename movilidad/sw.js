@@ -1,5 +1,5 @@
 // SAMPAO MOVILIDAD - service worker: uso sin conexión y avisos con la app cerrada (Android)
-const VERSION = 'movilidad-2026-12-16a';
+const VERSION = 'movilidad-2026-12-16b';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'reglas.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-64.png',
   'fonts/Barlow-400.woff2', 'fonts/Barlow-500.woff2', 'fonts/Barlow-600.woff2', 'fonts/Barlow-700.woff2',
