@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="author" content="Edder Mora">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SAMPAO MOVILIDAD</title>
+<meta name="theme-color" content="#ffd100">
+<meta name="description" content="Pico y placa de carros particulares en Colombia: hoy, en viaje, avisos de SOAT y técnico-mecánica.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SAMPAO">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/Barlow-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/Barlow-500.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/Barlow-600.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/Barlow-700.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/BarlowCondensed-600.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/BarlowCondensed-700.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(fonts/BarlowCondensed-800.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* VOICE everyday tool for drivers: quick verdict first, calm detail after
+   IDEA the yellow Colombian license plate and a traffic light: go / stop
+   PICTURE the person's own plate as the input, a big go/stop panel with countdown, a map of Colombia with the cities and the route
+   COLOUR plate yellow #ffd100, ink #111, go green #0f7a4f, stop red #d42a1f, amber for unknown; night #0f1113
+   TYPE Barlow Condensed for plate and figures + Barlow for text
+   LAYOUT laptop: plate + verdict left, map right, month calendar below; phone: plate, verdict, calendar, map, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ea,#0f1113);--card:light-dark(#ffffff,#1a1d21);--card2:light-dark(#f8f7f2,#22262b);--ink:light-dark(#121212,#f1f1ee);--mut:light-dark(#5c5c58,#a3a6aa);--line:light-dark(#e2dfd5,#2f3338);--yel:#ffd100;--go:light-dark(#0f7a4f,#2fbf7f);--goS:light-dark(#e3f4ec,#123325);--stop:light-dark(#d42a1f,#ff5b4d);--stopS:light-dark(#fde6e3,#3a1714);--amb:light-dark(#a86a00,#f3b544);--ambS:light-dark(#fff3d6,#36290f);--sh:0 1px 2px rgba(0,0,0,.06),0 8px 24px -12px rgba(0,0,0,.25);--land:light-dark(#efe9d8,#23272c);--sea:light-dark(#dcebf0,#13191d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+button,select,input{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.05;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:12px}
+h3{font-size:22px}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:20;background:var(--yel);color:#111;box-shadow:0 2px 0 #111}
+.topin{max-width:1200px;margin:0 auto;padding:10px max(4vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center;margin-right:auto}
+.logo{width:44px;height:30px;border:3px solid #111;border-radius:7px;display:grid;place-items:center;font:800 14px "Barlow Condensed";background:var(--yel)}
+.brand h1{font-size:clamp(24px,3.2vw,32px)}
+.tabs{display:flex;gap:2px}
+.tab{border:0;background:transparent;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;min-height:44px;color:#111}
+.tab[aria-current=page]{background:#111;color:var(--yel)}
+.tbtn{border:2px solid #111;background:transparent;border-radius:10px;min-height:40px;padding:6px 12px;font-weight:700;cursor:pointer;color:#111}
+.wrap{max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,16px)}
+.view{display:none;animation:fade .35s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:clamp(16px,2.4vw,24px)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(14px,2.4vw,24px);align-items:start}
+.stack{display:grid;gap:clamp(14px,2.4vw,20px)}
+.plate{position:relative;background:var(--yel);color:#111;border:6px solid #111;border-radius:20px;padding:14px 18px 12px;box-shadow:inset 0 0 0 3px var(--yel),inset 0 0 0 5px #111,0 14px 30px -14px rgba(0,0,0,.55);text-align:center}
+.plate i{position:absolute;top:12px;width:11px;height:11px;border-radius:50%;background:#111}
+.plate input{width:100%;border:0;background:transparent;text-align:center;font:800 clamp(64px,10vw,112px)/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#111;padding:0;outline:none;caret-color:#111}
+.plate input::placeholder{color:rgba(0,0,0,.25)}
+.plate .pc{font:700 clamp(15px,2vw,20px)/1 "Barlow Condensed";letter-spacing:.16em;text-transform:uppercase}
+.plate:focus-within{box-shadow:inset 0 0 0 3px var(--yel),inset 0 0 0 5px #111,0 0 0 4px var(--ink),0 14px 30px -14px rgba(0,0,0,.55)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:6px 12px;font-size:15px}
+.chip b{font:800 20px/1 "Barlow Condensed"}
+label{display:block;font-weight:600;margin-bottom:6px}
+select,input[type=text],input[type=date]{width:100%;font-size:16px;padding:10px 12px;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--card2)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 180px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500;margin:12px 0 0}
+.chk input{width:22px;height:22px;accent-color:var(--go)}
+.btn{border:0;border-radius:12px;min-height:46px;padding:10px 18px;font-weight:700;cursor:pointer;background:var(--ink);color:var(--bg);transition:transform .15s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:15px}
+:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.note{font-size:14px;color:var(--mut);margin:8px 0 0}
+.hero{border-radius:22px;padding:clamp(18px,3vw,28px);color:#fff;background:var(--go);box-shadow:0 18px 40px -18px color-mix(in srgb,var(--go) 80%,transparent);transition:background .5s,box-shadow .5s;position:relative;overflow:hidden}
+.hero.no{background:var(--stop);box-shadow:0 18px 40px -18px color-mix(in srgb,var(--stop) 80%,transparent)}
+.hero.unk{background:var(--amb)}
+.hero .big{font:800 clamp(34px,5.6vw,58px)/1 "Barlow Condensed";letter-spacing:-.01em}
+.hero .sub{font-size:18px;margin-top:8px;opacity:.95;padding-right:40px}
+.hero .cd{display:flex;gap:10px;align-items:baseline;margin-top:16px;flex-wrap:wrap}
+.hero .cd b{font:800 clamp(30px,4.4vw,44px)/1 "Barlow Condensed";font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero .light{position:absolute;right:18px;top:18px;display:grid;gap:6px;background:rgba(0,0,0,.28);padding:7px;border-radius:14px}
+.hero .light span{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.18)}
+.hero .light span.on{background:#fff;box-shadow:0 0 12px #fff}
+.hero .tm{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.35);font-size:16px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .h{font-size:13px;color:var(--mut);text-align:center;font-weight:600}
+.cal button{border:1.5px solid transparent;border-radius:12px;min-height:62px;padding:6px 4px;cursor:pointer;text-align:left;display:flex;flex-direction:column;justify-content:space-between;background:var(--goS);transition:transform .15s,box-shadow .15s}
+.cal button:hover{transform:translateY(-2px);box-shadow:var(--sh)}
+.cal button.no{background:var(--stop);color:#fff}
+.cal button.unk{background:var(--ambS);border:1.5px dashed var(--amb)}
+.cal button.off{opacity:.38}
+.cal button.today{box-shadow:0 0 0 2px var(--ink)}
+.cal button[aria-pressed=true]{box-shadow:0 0 0 3px var(--yel),0 0 0 5px var(--ink)}
+.cal .n{font:800 20px/1 "Barlow Condensed"}
+.cal .t{font-size:12px;line-height:1.15;font-weight:600}
+.calh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.calh h3{margin-right:auto;text-transform:capitalize}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:12px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.detail{margin-top:14px;border-radius:14px;padding:14px 16px;background:var(--card2);border-left:6px solid var(--go)}
+.detail.no{border-left-color:var(--stop)}
+.detail.unk{border-left-color:var(--amb)}
+.detail b{font:700 20px "Barlow Condensed"}
+.mapc{position:relative;min-height:420px;border-radius:16px;background:var(--sea);overflow:hidden}
+.mapc svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.mapc .land{fill:var(--land);stroke:var(--ink);stroke-opacity:.35;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.mapc .mdot{fill:var(--card);stroke:var(--mut);stroke-width:1.2;opacity:.85}
+.mapc .mk{stroke:var(--card);stroke-width:2.5}
+.mapc .ring{fill:none;stroke:var(--ink);stroke-width:3}
+.mapc text{font:600 13px Barlow,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.mapc text.s{font-weight:800;font-size:15px}
+.mapc text.num{fill:#fff;stroke:none;font:800 12px Barlow,sans-serif}
+.mapc text.m{font-size:12px;font-weight:500}
+.mapui{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:flex-start;pointer-events:none;z-index:2}
+.mapui input{pointer-events:auto;flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:8px 12px;box-shadow:var(--sh);font-size:16px;width:100%}
+.mapui .zb{pointer-events:auto;display:flex;flex-direction:column;background:var(--card);border-radius:12px;box-shadow:var(--sh);overflow:hidden;border:1.5px solid var(--line)}
+.mapui .zb button{width:44px;height:44px;border:0;background:transparent;font:700 24px/1 Barlow,sans-serif;cursor:pointer;color:var(--ink)}
+.mapui .zb button+button{border-top:1px solid var(--line)}
+.maptip{position:absolute;left:10px;bottom:10px;right:10px;font-size:13px;line-height:1.3;background:var(--card);border-radius:10px;padding:8px 10px;box-shadow:var(--sh);pointer-events:none}
+.alert{border-radius:12px;padding:10px 14px;background:var(--ambS);font-size:15px;margin-top:12px}
+.route{display:grid;gap:10px}
+.stop{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:end}
+.dot{width:30px;height:30px;border-radius:50%;background:var(--yel);color:#111;border:2px solid #111;display:grid;place-items:center;font-weight:800;margin-bottom:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;font-size:14px;color:var(--mut)}
+td.no{color:var(--stop);font-weight:700}
+td.unk{color:var(--amb)}
+td.ok{color:var(--go);font-weight:600}
+.garage{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.car{display:grid;gap:10px;transition:transform .2s}
+.car:hover{transform:translateY(-3px)}
+.mini{background:var(--yel);color:#111;border:3px solid #111;border-radius:10px;font:800 32px/1 "Barlow Condensed";letter-spacing:.06em;padding:10px;text-align:center;white-space:nowrap}
+.mini small{display:block;font:700 12px/1.2 "Barlow Condensed";letter-spacing:.14em;text-transform:uppercase;margin-top:4px}
+.pill{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:8px 12px;border-radius:10px;background:var(--goS);font-weight:600}
+.pill.no{background:var(--stop);color:#fff}
+.pill.unk{background:var(--ambS);color:var(--amb)}
+.alist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.alist li{padding:10px 14px;border-radius:12px;background:var(--card2);border-left:6px solid var(--stop)}
+.alist li.ok{border-left-color:var(--go)}
+.alist li.unk{border-left-color:var(--amb)}
+.bar1{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:stretch}
+.mplate{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--yel);color:#111;border:4px solid #111;border-radius:12px;padding:4px 10px 5px;box-shadow:inset 0 0 0 2px var(--yel),inset 0 0 0 3.5px #111,0 8px 18px -10px rgba(0,0,0,.5);cursor:text;margin:0}
+.mplate b{display:block;min-width:4.6ch;text-align:center;font:800 36px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;white-space:nowrap}
+.mplate.empty b{font-size:22px;letter-spacing:.02em}
+.mplate select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;min-height:0}
+.mplate.multi span::after{content:" ▾"}
+.vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.veh{display:grid;gap:10px}
+.veh.act{box-shadow:0 0 0 3px var(--yel),var(--sh)}
+.veh .vh{display:flex;gap:12px;align-items:center}
+.veh .vh .mini{font-size:26px;padding:6px 10px;flex:0 0 auto}
+.veh dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:15px}
+.veh dt{color:var(--mut)}.veh dd{margin:0;font-weight:600}
+.badge{display:inline-block;background:var(--yel);color:#111;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.pin{font:800 28px/1 "Barlow Condensed",sans-serif!important;letter-spacing:.06em;text-transform:uppercase}
+.btn.warn{background:var(--stop);color:#fff}
+.mplate span{font:700 11px/1.1 "Barlow Condensed";letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.mplate:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.where{display:grid;align-content:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 14px;cursor:pointer;box-shadow:var(--sh);position:relative}
+.where b{font:800 26px/1.05 "Barlow Condensed";overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.where .wl{font-size:13px;color:var(--mut)}
+.where .wc{font-size:13px;font-weight:700;text-decoration:underline;margin-top:2px}
+.where .wl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab .ti{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fold>summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:28px}
+.fold>summary::after{content:"+";font:800 24px/1 "Barlow Condensed"}
+.fold[open]>summary::after{content:"–"}
+.fs{border:1px solid var(--line);border-radius:12px;margin:14px 0 0;padding:10px 12px 12px}
+.fs legend{font-weight:700;padding:0 6px}
+.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.doc{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--go);border-radius:12px;padding:10px 14px;box-shadow:var(--sh)}
+.doc.soon{border-left-color:var(--amb)}
+.doc.bad{border-left-color:var(--stop)}
+.doc b{font:700 18px "Barlow Condensed"}
+.doc .st{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--goS);white-space:nowrap}
+.doc.soon .st{background:var(--ambS);color:var(--amb)}
+.doc.bad .st{background:var(--stop);color:#fff}
+.dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dates label{font-size:13px;margin-bottom:3px}
+.dates input{min-height:40px;padding:6px 8px;font-size:15px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}.mapc{min-height:470px}}
+@media(max-width:700px){
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around;box-shadow:0 -6px 20px -10px rgba(0,0,0,.3)}
+ .topin{flex-wrap:nowrap;gap:8px}.brand{min-width:0}.brand h1{font-size:clamp(19px,6vw,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo{width:38px;flex:0 0 auto}.tbtn{min-height:36px;padding:4px 8px;font-size:14px;white-space:nowrap;flex:0 0 auto}
+ .tabs{gap:0;padding-left:2px;padding-right:2px}
+ .tab{color:var(--ink);flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;line-height:1.1;padding:6px 1px;min-height:52px;min-width:0;border-radius:12px}
+ .tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .tab .ti{display:block}
+ body{padding-bottom:96px}
+ .mplate b{font-size:32px}
+ .tab[aria-current=page]{background:var(--yel);color:#111}
+ .cal{gap:4px}.cal button{min-height:52px;border-radius:9px}.cal .t{font-size:11px}
+ table{font-size:13px}th,td{padding:6px 5px}
+ .tt thead{display:none}.tt tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.tt td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.tt td::before{content:attr(data-l);font-weight:600;color:var(--mut)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+<div class="brand"><div class="logo" aria-hidden="true">SM</div><h1>SAMPAO MOVILIDAD</h1></div>
+<nav class="tabs" aria-label="Secciones">
+<button class="tab" data-v="hoy"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg><span>Hoy</span></button><button class="tab" data-v="viaje"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19c4 0 4-6 8-6s4-6 8-6M4 19a1.5 1.5 0 1 0 0 .1M20 7a1.5 1.5 0 1 0 0 .1"/></svg><span>Viaje</span></button><button class="tab" data-v="avisos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 20a2 2 0 0 0 4 0"/></svg><span>Avisos</span></button><button class="tab" data-v="param"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg><span>Parámetros</span></button><button class="tab" data-v="reglas"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6zM9 10h6M9 14h6M9 18h4"/></svg><span>Reglas</span></button>
+</nav>
+<button class="tbtn" id="install" hidden>Instalar app</button>
+<button class="tbtn" id="theme" aria-label="Cambiar tema">Tema: auto</button>
+</div></header>
+
+<main>
+<section class="view" id="v-hoy"><div class="wrap stack">
+<div class="bar1">
+<div class="mplate" id="mplate"><input type="hidden" id="plate"><b id="plateShow">–</b><span id="pcity">Matrícula: –</span><select id="vehSel" aria-label="Cambiar de vehículo" hidden></select></div>
+<button type="button" class="where" id="whereBtn" aria-controls="setup"><span class="wl">Consultando</span><b id="consName">Bogotá</b><span class="wl" id="consDept"></span><span class="wc">Cambiar ›</span></button>
+</div>
+<div class="hero" id="hero" aria-live="polite"></div>
+<div id="docs"></div>
+<details class="card fold" id="setup"><summary>Cambiar el municipio que consultas</summary>
+<div class="row" style="margin-top:12px"><div><label for="q">Buscar municipio</label><input type="search" id="q" list="muniList" placeholder="Escribe: Chía, Zipaquirá, Fusagasugá…" autocomplete="off"></div></div>
+<datalist id="muniList"></datalist>
+<div class="row" style="margin-top:12px"><div><label for="dept">Departamento</label><select id="dept"></select></div><div><label for="city">Municipio (● con medida registrada)</label><select id="city"></select></div></div>
+<p class="note" id="regNote"></p>
+<p class="note">La placa, la ciudad de matrícula y las fechas del SOAT y la técnico-mecánica se cambian en <a href="#param" data-go="param">Parámetros</a>.</p>
+</details>
+<div class="card">
+<div class="calh"><h3 id="calTitle"></h3><button class="btn ghost sm" id="calPrev" aria-label="Mes anterior">‹</button><button class="btn ghost sm" id="calToday">Hoy</button><button class="btn ghost sm" id="calNext" aria-label="Mes siguiente">›</button></div>
+<div class="cal" id="cal"></div>
+<div class="legend"><span style="--c:var(--goS);">Puedes circular</span><span style="--c:var(--stop)">Pico y placa</span><span style="--c:var(--ambS)">Por confirmar o sin dato</span></div>
+<div class="detail" id="detail" aria-live="polite"></div>
+</div>
+<details class="card fold" id="mapFold"><summary>Ver el mapa de Colombia</summary><div class="mapc" id="mapHoy" style="margin-top:12px"></div></details>
+<div id="cityNotes"></div>
+</div></section>
+
+<section class="view" id="v-viaje"><div class="wrap stack">
+<div class="grid2">
+<div class="stack">
+<div class="card">
+<h2>Tu viaje</h2>
+<p class="note" style="margin:-6px 0 14px">Usamos tu vehículo activo (<b id="tripPlate"></b>). Busca o toca ciudades en el mapa para agregarlas como paradas.</p>
+<div class="route" id="route"></div>
+<div class="bar"><button class="btn ghost sm" id="addStop">Agregar parada</button><button class="btn ghost sm" id="swap">Invertir ruta</button></div>
+<div class="row" style="margin-top:14px"><div><label for="t1">Salida</label><input type="date" id="t1"></div><div><label for="t2">Regreso</label><input type="date" id="t2"></div></div>
+</div>
+<div class="hero" id="tripHero"></div>
+</div>
+<div class="card"><div class="mapc" id="mapViaje" style="min-height:480px"></div></div>
+</div>
+<div class="card"><h3 style="margin-bottom:10px">Día por día</h3><div class="scroll" id="tripTable"></div></div>
+</div></section>
+
+<section class="view" id="v-avisos"><div class="wrap stack">
+<div class="hero" id="alertHero"></div>
+<ul class="alist" id="alerts" style="margin:0"></ul>
+<h2 style="margin:8px 0 0">Tus vehículos hoy y mañana</h2>
+<div class="garage" id="garage"></div>
+<div class="card" id="notifCard">
+<h3>Notificaciones en el celular</h3>
+<p id="notifInfo" style="margin:6px 0 0"></p>
+<div class="bar"><button class="btn" id="notifBtn">Activar notificaciones</button><button class="btn ghost" id="notifTest" hidden>Enviar una de prueba</button></div>
+<p class="note" id="notifMsg" aria-live="polite"></p>
+</div>
+<div class="card">
+<h3>Recordatorios en tu calendario</h3>
+<p style="margin:6px 0 0">Es el respaldo más seguro: el calendario del celular avisa aunque la app esté cerrada. Incluye los días de pico y placa de los próximos 30 días (alarma a las 8:00 p. m. del día anterior) y los vencimientos del SOAT y la técnico-mecánica (alarmas 30, 15 y 1 día antes).</p>
+<div class="bar"><button class="btn" id="ics">Descargar recordatorios (.ics)</button><span class="note" id="icsMsg" aria-live="polite" style="margin:0"></span></div>
+<div id="gcal"></div>
+<p class="note">Vuelve a descargarlo cada mes o cuando cambien las reglas: el archivo es una foto de ese momento.</p>
+</div>
+<div class="card" id="instCard">
+<h3>Instalar en el celular</h3>
+<div id="instInfo"></div>
+</div>
+</div></section>
+
+<section class="view" id="v-param"><div class="wrap stack">
+<div class="card">
+<h2>Parámetros</h2>
+<p style="margin:0">Registra cada vehículo una sola vez: placa, ciudad de matrícula, ciudad donde circulas y vencimientos. La pestaña Hoy, los avisos, el viaje y los recordatorios usan estos datos.</p>
+</div>
+<div class="vlist" id="vlist"></div>
+<form class="card" id="pform" autocomplete="off" novalidate>
+<h3 id="pTitle" style="margin-bottom:12px">Agregar vehículo</h3>
+<div class="row"><div><label for="pPlate">Placa</label><input type="text" id="pPlate" class="pin" maxlength="7" placeholder="ABC123" spellcheck="false" autocapitalize="characters"></div><div><label for="pAlias">Nombre (opcional)</label><input type="text" id="pAlias" maxlength="24" placeholder="Ej: Carro de la casa"></div></div>
+<fieldset class="fs"><legend>Ciudad de matrícula</legend>
+<div class="row"><div><label for="pRegDept">Departamento</label><select id="pRegDept"></select></div><div><label for="pReg">Municipio</label><select id="pReg"></select></div></div>
+<p class="note">Donde está matriculado el carro. Algunas ciudades tienen otro horario para placas de fuera. Consultar otra ciudad en Hoy o en el mapa no la cambia.</p></fieldset>
+<fieldset class="fs"><legend>Ciudad donde circulas normalmente</legend>
+<label class="chk"><input type="checkbox" id="pSame" checked> La misma de la matrícula</label>
+<div class="row" id="pCityRow" hidden style="margin-top:10px"><div><label for="pCityDept">Departamento</label><select id="pCityDept"></select></div><div><label for="pCity">Municipio</label><select id="pCity"></select></div></div>
+<p class="note">Es la ciudad que se muestra al abrir la app y la que usan los avisos.</p></fieldset>
+<fieldset class="fs"><legend>Documentos</legend>
+<div class="row"><div><label for="pSoat">Vencimiento del SOAT</label><input type="date" id="pSoat"></div><div><label for="pRtm">Vencimiento de la técnico-mecánica</label><input type="date" id="pRtm"></div></div>
+<p class="note">Te avisamos 30, 15 y 1 día antes.</p></fieldset>
+<div class="bar"><button class="btn" type="submit" id="pSave">Guardar vehículo</button><button class="btn ghost" type="button" id="pCancel" hidden>Cancelar</button><span class="note" id="pMsg" aria-live="polite" style="margin:0"></span></div>
+</form>
+<div class="card">
+<h3>Copia de seguridad</h3>
+<p style="margin:6px 0 0">Tus vehículos se guardan solo en este celular. Descarga una copia para pasarlos a otro equipo o recuperarlos si borras la app.</p>
+<div class="bar"><button class="btn ghost" type="button" id="bkOut">Descargar copia</button><label class="btn ghost" style="display:inline-flex;align-items:center">Cargar copia<input type="file" id="bkIn" accept="application/json,.json" hidden></label></div>
+<p class="note" id="bkMsg" aria-live="polite"></p>
+</div>
+<p class="note" style="text-align:center;margin:4px 0 0">SAMPAO MOVILIDAD · Desarrollado por <b>Edder Mora</b></p>
+</div></section>
+
+<section class="view" id="v-reglas"><div class="wrap stack">
+<div class="card">
+<h2>Reglas por ciudad</h2>
+<p style="margin:0">Última actualización: <b id="upd"></b>. Carros particulares.</p>
+<p class="note" id="sheetMsg">Usando las reglas incluidas en la app.</p>
+<div class="bar"><button class="btn" id="sheetBtn">Buscar reglas nuevas</button><a class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center" href="https://docs.google.com/spreadsheets/d/1vnRskRiKKBZ5yJl9uEiWjt25AXBafhqeGL_Do2l5C5w/edit" target="_blank" rel="noopener">Abrir la hoja de reglas</a></div>
+</div>
+<div class="card scroll"><table class="tt" id="rules"></table></div>
+<div class="card"><p style="margin:0 0 8px"><b>Aviso.</b> Esta herramienta es informativa y no reemplaza a las secretarías de movilidad. El pico y placa cambia por decreto, en festivos y en temporadas como fin de año. Confirma en la fuente oficial antes de salir. No cubre motos, taxis, carga ni exenciones (eléctricos, híbridos, pico y placa solidario).</p><p class="note" style="margin:0">Sin conexión, la app funciona con las últimas reglas que descargó. Al abrirla con internet busca reglas nuevas.</p></div>
+<p class="note" id="credito" style="text-align:center;margin:4px 0 0">SAMPAO MOVILIDAD · Desarrollado por <b>Edder Mora</b></p>
+</div></section>
+</main>
+
+<script>
+{
+// ===================== DATOS (respaldo; la fuente principal es la hoja de Google) =====================
+let UPDATED = '2026-12-09';
+const RULES_URL = 'reglas.json';
+// Fuente principal: la hoja de Google (debe estar compartida como "cualquiera con el enlace puede ver").
+const SHEET_ID = '1vnRskRiKKBZ5yJl9uEiWjt25AXBafhqeGL_Do2l5C5w';
+async function sheetTab(tab){
+ const r=await fetch('https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:json&headers=1&sheet='+encodeURIComponent(tab)+'&t='+Date.now(),{cache:'no-store'});
+ if(!r.ok)throw 0;const t=await r.text();const j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+ if(j.status!=='ok'||!j.table)throw 0;const cols=j.table.cols.map(c=>String(c.label||'').trim());
+ if(!cols.includes('id'))throw 0;
+ return [cols,...j.table.rows.map(r=>cols.map((_,i)=>{const c=r.c&&r.c[i];return c?(c.f!=null?String(c.f):c.v!=null?String(c.v):''):''}))];
+}
+async function fetchRules(){
+ try{const [ciudades,festivos]=await Promise.all([sheetTab('Ciudades'),sheetTab('Festivos').catch(()=>null)]);return {j:{ciudades,festivos},src:'hoja'}}
+ catch(e){const r=await fetch(RULES_URL+'?t='+Date.now(),{cache:'no-cache'});if(!r.ok)throw 0;return {j:await r.json(),src:'archivo'}}
+}
+let REGIONAL = ['2027-01-11','2027-03-22'];
+let HOLIDAYS = ['2026-12-08','2026-12-25','2027-01-01','2027-01-11','2027-03-22','2027-03-25','2027-03-26','2027-05-01','2027-05-17'];
+let CITIES = [
+ {id:'bogota',dane:'11001',dept:'Bogotá D.C.',name:'Bogotá',type:'parity',regional:true,oddDigits:[6,7,8,9,0],evenDigits:[1,2,3,4,5],hours:['06:00-21:00'],confirmedUntil:'2026-12-15',
+  notes:'Calendario oficial confirmado hasta el 15 de diciembre. La Secretaría de Movilidad anunciará cómo funciona del 16 al 31 de diciembre.',src:'https://bogota.gov.co/mi-ciudad/movilidad/2026-12/pico-y-placa-bogota-vehiculos-particulares-1-31-de-diciembre-de-2026'},
+ {id:'medellin',dane:'05001',dept:'Antioquia',name:'Medellín y Valle de Aburrá',type:'weekday',days:{1:[5,8],2:[1,4],3:[0,2],4:[3,6],5:[7,9]},hours:['05:00-20:00'],confirmedUntil:'2026-12-31',
+  notes:'Rotación del segundo semestre de 2026. En 2025 se suspendió del 23 de diciembre al 16 de enero; para 2026 aún no hay decreto de suspensión.',src:'https://www.elcolombiano.com/medellin/rotacion-pico-y-placa-medellin-segundo-semestre-de-2026-PP39145875'},
+ {id:'cali',dane:'76001',dept:'Valle del Cauca',name:'Cali',type:'weekday',days:{1:[9,0],2:[1,2],3:[3,4],4:[5,6],5:[7,8]},hours:['06:00-19:00'],confirmedUntil:'2026-12-31',
+  notes:'Rotación vigente hasta el 31 de diciembre de 2026; se mantiene durante la Feria de Cali.',src:'https://www.rentingcolombia.com/localiza-corporativo/blog/pico-y-placa-cali'},
+ {id:'barranquilla',dane:'08001',dept:'Atlántico',name:'Barranquilla',type:'none',confirmedUntil:'2027-12-31',
+  notes:'No hay pico y placa para carros particulares; la medida aplica a taxis.',src:'https://www.pyphoy.com/barranquilla'},
+ {id:'bucaramanga',dane:'68001',dept:'Santander',name:'Bucaramanga',type:'weekday',days:{1:[5,6],2:[7,8],3:[9,0],4:[1,2],5:[3,4]},hours:['06:00-20:00'],
+  saturdayShift:{anchor:'2026-12-05',index:2,pairs:[[1,2],[3,4],[5,6],[7,8],[9,0]],hours:['09:00-13:00']},confirmedUntil:'2026-12-31',
+  notes:'También aplica los sábados de 9:00 a 13:00 con dígitos que rotan cada semana. Rotación vigente hasta el 31 de diciembre de 2026.',src:'https://www.vanguardia.com/area-metropolitana/bucaramanga/2026/12/06/pico-y-placa-en-bucaramanga-y-el-area-asi-regira-entre-el-7-y-el-12-de-diciembre/'},
+ {id:'floridablanca',dane:'68276',dept:'Santander',name:'Floridablanca',type:'weekday',days:{1:[5,6],2:[7,8],3:[9,0],4:[1,2],5:[3,4]},hours:['06:00-20:00'],
+  saturdayShift:{anchor:'2026-12-05',index:2,pairs:[[1,2],[3,4],[5,6],[7,8],[9,0]],hours:['09:00-13:00']},confirmedUntil:'2026-12-31',
+  notes:'Rige la misma medida del área metropolitana de Bucaramanga. También aplica los sábados de 9:00 a 13:00 con dígitos que rotan cada semana. Rotación vigente hasta el 31 de diciembre de 2026.',src:'https://www.vanguardia.com/area-metropolitana/bucaramanga/2026/12/06/pico-y-placa-en-bucaramanga-y-el-area-asi-regira-entre-el-7-y-el-12-de-diciembre/'},
+ {id:'giron',dane:'68307',dept:'Santander',name:'Girón',type:'weekday',days:{1:[5,6],2:[7,8],3:[9,0],4:[1,2],5:[3,4]},hours:['06:00-20:00'],
+  saturdayShift:{anchor:'2026-12-05',index:2,pairs:[[1,2],[3,4],[5,6],[7,8],[9,0]],hours:['09:00-13:00']},confirmedUntil:'2026-12-31',
+  notes:'Rige la misma medida del área metropolitana de Bucaramanga. También aplica los sábados de 9:00 a 13:00 con dígitos que rotan cada semana. Rotación vigente hasta el 31 de diciembre de 2026.',src:'https://www.vanguardia.com/area-metropolitana/bucaramanga/2026/12/06/pico-y-placa-en-bucaramanga-y-el-area-asi-regira-entre-el-7-y-el-12-de-diciembre/'},
+ {id:'piedecuesta',dane:'68547',dept:'Santander',name:'Piedecuesta',type:'weekday',days:{1:[5,6],2:[7,8],3:[9,0],4:[1,2],5:[3,4]},hours:['06:00-20:00'],
+  saturdayShift:{anchor:'2026-12-05',index:2,pairs:[[1,2],[3,4],[5,6],[7,8],[9,0]],hours:['09:00-13:00']},confirmedUntil:'2026-12-31',
+  notes:'Rige la misma medida del área metropolitana de Bucaramanga. También aplica los sábados de 9:00 a 13:00 con dígitos que rotan cada semana. Rotación vigente hasta el 31 de diciembre de 2026.',src:'https://www.vanguardia.com/area-metropolitana/bucaramanga/2026/12/06/pico-y-placa-en-bucaramanga-y-el-area-asi-regira-entre-el-7-y-el-12-de-diciembre/'},
+ {id:'soacha',dane:'25754',dept:'Cundinamarca',name:'Soacha',type:'none',confirmedUntil:'2026-12-31',
+  notes:'Sin pico y placa para carros particulares. Si entras a Bogotá por la Autopista Sur en un festivo con pico y placa regional, aplica la restricción de ingreso de Bogotá. En Bogotá, las placas de Soacha siguen la misma regla que las de Bogotá.',src:'https://www.pyphoy.com/soacha'},
+ {id:'cartagena',dane:'13001',dept:'Bolívar',name:'Cartagena',type:'weekday',days:{1:[1,2],2:[3,4],3:[5,6],4:[7,8],5:[9,0]},hours:['07:00-09:00','18:00-20:00'],confirmedUntil:'2026-12-14',
+  special:{from:'2026-12-15',to:'2027-01-15',text:'Del 15 de diciembre al 15 de enero rige una medida especial sectorizada de temporada. Consulte el DATT para zonas y horarios.'},
+  notes:'Medida especial de temporada del 15 de diciembre al 15 de enero; detalles pendientes del Distrito.',src:'https://www.eluniversal.com.co/cartagena/2026/12/04/pico-y-placa-24-horas-en-cartagena-esto-cambia-en-diciembre/'},
+ {id:'santamarta',dane:'47001',dept:'Magdalena',name:'Santa Marta',type:'weekday',days:{1:[1,2],2:[3,4],3:[5,6],4:[7,8],5:[9,0]},hours:['07:00-09:00','11:30-14:00','17:00-20:00'],hoursOther:['07:00-20:00'],confirmedUntil:'2026-12-31',
+  notes:'Las placas de otras ciudades tienen horario continuo de 7:00 a 20:00.',src:'https://www.pyphoy.com/santa-marta'},
+ {id:'pereira',dane:'66001',dept:'Risaralda',name:'Pereira',type:'weekday',days:{1:[0,1],2:[2,3],3:[4,5],4:[6,7],5:[8,9]},hours:['06:00-20:00'],confirmedUntil:'2026-12-31',
+  notes:'',src:'https://www.pyphoy.com/pereira'},
+ {id:'manizales',dane:'17001',dept:'Caldas',name:'Manizales',type:'none',confirmedUntil:'2026-12-31',
+  notes:'Sin pico y placa permanente para particulares en 2026 (aplica a taxis). Puede haber medidas temporales por eventos como la Feria de Manizales.',src:'https://colombiamove.com/herramientas/pico-y-placa/manizales'},
+ {id:'armenia',dane:'63001',dept:'Quindío',name:'Armenia',type:'weekday',days:{1:[5,6],2:[7,8],3:[9,0],4:[1,2],5:[3,4]},hours:['07:00-19:00'],confirmedUntil:'2026-12-31',
+  notes:'Rige en el perímetro urbano (Decreto 135 de 2026).',src:'https://www.pyphoy.com/armenia'},
+ {id:'ibague',dane:'73001',dept:'Tolima',name:'Ibagué',type:'weekday',days:{1:[6,7],2:[8,9],3:[0,1],4:[2,3],5:[4,5]},hours:['06:00-09:00','11:00-15:00','17:00-21:00'],hoursOther:['06:00-21:00'],confirmedUntil:'2026-12-31',
+  notes:'Los carros matriculados en Ibagué tienen hora valle (9:00 a 11:00 y 15:00 a 17:00).',src:'https://newsroom.rcnradio.com/colombia/pico-y-placa-en-ibague-asi-quedo-la-nueva-rotacion-para-el-segundo-semestre-de-2026'},
+ {id:'villavicencio',dane:'50001',dept:'Meta',name:'Villavicencio',type:'weekday',days:{1:[5,6],2:[7,8],3:[9,0],4:[1,2],5:[3,4]},hours:['06:30-09:30','17:00-20:00'],confirmedUntil:'2026-12-22',
+  notes:'El decreto actual vence el 22 de diciembre; desde el 23 no hay restricción hasta un nuevo decreto.',src:'https://picoyplacaya.com.co/noticias/pico-y-placa-diciembre-festivos'},
+ {id:'tunja',dane:'15001',dept:'Boyacá',name:'Tunja',type:'weekday',days:{1:[3,4],2:[5,6],3:[7,8],4:[9,0],5:[1,2]},hours:['06:00-20:00'],confirmedUntil:'2026-12-31',
+  notes:'',src:'https://www.grupor5.com/pico-y-placa/tunja'},
+ {id:'pasto',dane:'52001',dept:'Nariño',name:'Pasto',type:'weeklyShift',anchor:'2026-12-07',index:0,pairs:[[0,1],[2,3],[4,5],[6,7],[8,9]],hours:['07:30-19:00'],confirmedUntil:'2026-12-31',
+  notes:'Los dígitos de cada día avanzan una posición cada semana.',src:'https://www.pyphoy.com/pasto'},
+ {id:'cucuta',dane:'54001',dept:'Norte de Santander',name:'Cúcuta',type:'weekday',days:{1:[1,2],2:[3,4],3:[5,6],4:[7,8],5:[9,0]},hours:['07:00-08:30','11:30-14:30','17:30-19:30'],hoursOther:['07:00-20:00'],confirmedUntil:'2026-12-31',
+  notes:'Dígitos de lunes y martes deducidos de la rotación; verifique con Tránsito de Cúcuta.',src:'https://www.pyphoy.com/cucuta'}
+];
+
+// Lista oficial DIVIPOLA (DANE): [código, municipio, departamento, lat, lon, tipo]
+const MUNIS=[["05001","Medellín","Antioquia",6.247,-75.582,"Municipio"],["05002","Abejorral","Antioquia",5.789,-75.429,"Municipio"],["05004","Abriaquí","Antioquia",6.632,-76.064,"Municipio"],["05021","Alejandría","Antioquia",6.376,-75.141,"Municipio"],["05030","Amagá","Antioquia",6.039,-75.702,"Municipio"],["05031","Amalfi","Antioquia",6.91,-75.078,"Municipio"],["05034","Andes","Antioquia",5.657,-75.879,"Municipio"],["05036","Angelópolis","Antioquia",6.11,-75.711,"Municipio"],["05038","Angostura","Antioquia",6.885,-75.335,"Municipio"],["05040","Anorí","Antioquia",7.075,-75.148,"Municipio"],["05042","Santa Fé de Antioquia","Antioquia",6.556,-75.827,"Municipio"],["05044","Anzá","Antioquia",6.303,-75.854,"Municipio"],["05045","Apartadó","Antioquia",7.883,-76.625,"Municipio"],["05051","Arboletes","Antioquia",8.849,-76.427,"Municipio"],["05055","Argelia","Antioquia",5.731,-75.141,"Municipio"],["05059","Armenia","Antioquia",6.156,-75.787,"Municipio"],["05079","Barbosa","Antioquia",6.439,-75.332,"Municipio"],["05086","Belmira","Antioquia",6.606,-75.668,"Municipio"],["05088","Bello","Antioquia",6.334,-75.555,"Municipio"],["05091","Betania","Antioquia",5.746,-75.977,"Municipio"],["05093","Betulia","Antioquia",6.115,-75.984,"Municipio"],["05101","Ciudad Bolívar","Antioquia",5.85,-76.022,"Municipio"],["05107","Briceño","Antioquia",7.113,-75.55,"Municipio"],["05113","Buriticá","Antioquia",6.721,-75.907,"Municipio"],["05120","Cáceres","Antioquia",7.578,-75.352,"Municipio"],["05125","Caicedo","Antioquia",6.406,-75.983,"Municipio"],["05129","Caldas","Antioquia",6.091,-75.634,"Municipio"],["05134","Campamento","Antioquia",6.98,-75.298,"Municipio"],["05138","Cañasgordas","Antioquia",6.754,-76.028,"Municipio"],["05142","Caracolí","Antioquia",6.41,-74.757,"Municipio"],["05145","Caramanta","Antioquia",5.549,-75.644,"Municipio"],["05147","Carepa","Antioquia",7.755,-76.653,"Municipio"],["05148","El Carmen de Viboral","Antioquia",6.083,-75.334,"Municipio"],["05150","Carolina","Antioquia",6.726,-75.283,"Municipio"],["05154","Caucasia","Antioquia",7.977,-75.198,"Municipio"],["05172","Chigorodó","Antioquia",7.666,-76.682,"Municipio"],["05190","Cisneros","Antioquia",6.538,-75.087,"Municipio"],["05197","Cocorná","Antioquia",6.058,-75.185,"Municipio"],["05206","Concepción","Antioquia",6.394,-75.258,"Municipio"],["05209","Concordia","Antioquia",6.046,-75.908,"Municipio"],["05212","Copacabana","Antioquia",6.349,-75.509,"Municipio"],["05234","Dabeiba","Antioquia",6.998,-76.262,"Municipio"],["05237","Donmatías","Antioquia",6.486,-75.393,"Municipio"],["05240","Ebéjico","Antioquia",6.326,-75.766,"Municipio"],["05250","El Bagre","Antioquia",7.598,-74.799,"Municipio"],["05264","Entrerríos","Antioquia",6.566,-75.518,"Municipio"],["05266","Envigado","Antioquia",6.167,-75.582,"Municipio"],["05282","Fredonia","Antioquia",5.928,-75.675,"Municipio"],["05284","Frontino","Antioquia",6.776,-76.131,"Municipio"],["05306","Giraldo","Antioquia",6.681,-75.952,"Municipio"],["05308","Girardota","Antioquia",6.379,-75.444,"Municipio"],["05310","Gómez Plata","Antioquia",6.683,-75.22,"Municipio"],["05313","Granada","Antioquia",6.143,-75.184,"Municipio"],["05315","Guadalupe","Antioquia",6.815,-75.24,"Municipio"],["05318","Guarne","Antioquia",6.278,-75.442,"Municipio"],["05321","Guatapé","Antioquia",6.232,-75.16,"Municipio"],["05347","Heliconia","Antioquia",6.207,-75.734,"Municipio"],["05353","Hispania","Antioquia",5.799,-75.907,"Municipio"],["05360","Itagüí","Antioquia",6.175,-75.612,"Municipio"],["05361","Ituango","Antioquia",7.172,-75.765,"Municipio"],["05364","Jardín","Antioquia",5.598,-75.819,"Municipio"],["05368","Jericó","Antioquia",5.79,-75.785,"Municipio"],["05376","La Ceja","Antioquia",6.028,-75.429,"Municipio"],["05380","La Estrella","Antioquia",6.145,-75.638,"Municipio"],["05390","La Pintada","Antioquia",5.744,-75.608,"Municipio"],["05400","La Unión","Antioquia",5.974,-75.361,"Municipio"],["05411","Liborina","Antioquia",6.677,-75.813,"Municipio"],["05425","Maceo","Antioquia",6.552,-74.787,"Municipio"],["05440","Marinilla","Antioquia",6.174,-75.339,"Municipio"],["05467","Montebello","Antioquia",5.946,-75.523,"Municipio"],["05475","Murindó","Antioquia",6.978,-76.817,"Municipio"],["05480","Mutatá","Antioquia",7.243,-76.436,"Municipio"],["05483","Nariño","Antioquia",5.611,-75.176,"Municipio"],["05490","Necoclí","Antioquia",8.435,-76.787,"Municipio"],["05495","Nechí","Antioquia",8.094,-74.776,"Municipio"],["05501","Olaya","Antioquia",6.626,-75.812,"Municipio"],["05541","Peñol","Antioquia",6.219,-75.243,"Municipio"],["05543","Peque","Antioquia",7.021,-75.91,"Municipio"],["05576","Pueblorrico","Antioquia",5.792,-75.84,"Municipio"],["05579","Puerto Berrío","Antioquia",6.487,-74.41,"Municipio"],["05585","Puerto Nare","Antioquia",6.186,-74.583,"Municipio"],["05591","Puerto Triunfo","Antioquia",5.871,-74.641,"Municipio"],["05604","Remedios","Antioquia",7.029,-74.698,"Municipio"],["05607","Retiro","Antioquia",6.062,-75.501,"Municipio"],["05615","Rionegro","Antioquia",6.147,-75.377,"Municipio"],["05628","Sabanalarga","Antioquia",6.85,-75.817,"Municipio"],["05631","Sabaneta","Antioquia",6.15,-75.615,"Municipio"],["05642","Salgar","Antioquia",5.964,-75.977,"Municipio"],["05647","San Andrés de Cuerquía","Antioquia",6.917,-75.675,"Municipio"],["05649","San Carlos","Antioquia",6.188,-74.988,"Municipio"],["05652","San Francisco","Antioquia",5.963,-75.102,"Municipio"],["05656","San Jerónimo","Antioquia",6.448,-75.727,"Municipio"],["05658","San José de la Montaña","Antioquia",6.85,-75.683,"Municipio"],["05659","San Juan de Urabá","Antioquia",8.759,-76.529,"Municipio"],["05660","San Luis","Antioquia",6.043,-74.994,"Municipio"],["05664","San Pedro de los Milagros","Antioquia",6.46,-75.557,"Municipio"],["05665","San Pedro de Urabá","Antioquia",8.277,-76.381,"Municipio"],["05667","San Rafael","Antioquia",6.294,-75.028,"Municipio"],["05670","San Roque","Antioquia",6.486,-75.019,"Municipio"],["05674","San Vicente Ferrer","Antioquia",6.282,-75.333,"Municipio"],["05679","Santa Bárbara","Antioquia",5.876,-75.567,"Municipio"],["05686","Santa Rosa de Osos","Antioquia",6.643,-75.461,"Municipio"],["05690","Santo Domingo","Antioquia",6.473,-75.165,"Municipio"],["05697","El Santuario","Antioquia",6.137,-75.265,"Municipio"],["05736","Segovia","Antioquia",7.08,-74.702,"Municipio"],["05756","Sonsón","Antioquia",5.715,-75.31,"Municipio"],["05761","Sopetrán","Antioquia",6.501,-75.747,"Municipio"],["05789","Támesis","Antioquia",5.665,-75.714,"Municipio"],["05790","Tarazá","Antioquia",7.58,-75.401,"Municipio"],["05792","Tarso","Antioquia",5.865,-75.823,"Municipio"],["05809","Titiribí","Antioquia",6.062,-75.792,"Municipio"],["05819","Toledo","Antioquia",7.01,-75.692,"Municipio"],["05837","Turbo","Antioquia",8.09,-76.729,"Municipio"],["05842","Uramita","Antioquia",6.898,-76.173,"Municipio"],["05847","Urrao","Antioquia",6.317,-76.134,"Municipio"],["05854","Valdivia","Antioquia",7.165,-75.439,"Municipio"],["05856","Valparaíso","Antioquia",5.615,-75.624,"Municipio"],["05858","Vegachí","Antioquia",6.774,-74.799,"Municipio"],["05861","Venecia","Antioquia",5.965,-75.736,"Municipio"],["05873","Vigía del Fuerte","Antioquia",6.588,-76.896,"Municipio"],["05885","Yalí","Antioquia",6.677,-74.84,"Municipio"],["05887","Yarumal","Antioquia",6.964,-75.419,"Municipio"],["05890","Yolombó","Antioquia",6.595,-75.013,"Municipio"],["05893","Yondó","Antioquia",7.004,-73.912,"Municipio"],["05895","Zaragoza","Antioquia",7.489,-74.867,"Municipio"],["08001","Barranquilla","Atlántico",10.978,-74.816,"Municipio"],["08078","Baranoa","Atlántico",10.794,-74.916,"Municipio"],["08137","Campo de la Cruz","Atlántico",10.378,-74.881,"Municipio"],["08141","Candelaria","Atlántico",10.462,-74.88,"Municipio"],["08296","Galapa","Atlántico",10.919,-74.87,"Municipio"],["08372","Juan de Acosta","Atlántico",10.833,-75.041,"Municipio"],["08421","Luruaco","Atlántico",10.61,-75.142,"Municipio"],["08433","Malambo","Atlántico",10.857,-74.777,"Municipio"],["08436","Manatí","Atlántico",10.449,-74.957,"Municipio"],["08520","Palmar de Varela","Atlántico",10.739,-74.755,"Municipio"],["08549","Piojó","Atlántico",10.749,-75.108,"Municipio"],["08558","Polonuevo","Atlántico",10.777,-74.853,"Municipio"],["08560","Ponedera","Atlántico",10.642,-74.754,"Municipio"],["08573","Puerto Colombia","Atlántico",11.015,-74.889,"Municipio"],["08606","Repelón","Atlántico",10.493,-75.126,"Municipio"],["08634","Sabanagrande","Atlántico",10.792,-74.759,"Municipio"],["08638","Sabanalarga","Atlántico",10.632,-74.921,"Municipio"],["08675","Santa Lucía","Atlántico",10.324,-74.959,"Municipio"],["08685","Santo Tomás","Atlántico",10.759,-74.758,"Municipio"],["08758","Soledad","Atlántico",10.91,-74.786,"Municipio"],["08770","Suan","Atlántico",10.335,-74.882,"Municipio"],["08832","Tubará","Atlántico",10.874,-74.979,"Municipio"],["08849","Usiacurí","Atlántico",10.743,-74.977,"Municipio"],["11001","Bogotá, D.C.","Bogotá, D.C.",4.649,-74.107,"Municipio"],["13001","Cartagena de Indias","Bolívar",10.385,-75.496,"Municipio"],["13006","Achí","Bolívar",8.57,-74.558,"Municipio"],["13030","Altos del Rosario","Bolívar",8.792,-74.165,"Municipio"],["13042","Arenal","Bolívar",8.459,-73.941,"Municipio"],["13052","Arjona","Bolívar",10.257,-75.344,"Municipio"],["13062","Arroyohondo","Bolívar",10.25,-75.019,"Municipio"],["13074","Barranco de Loba","Bolívar",8.948,-74.104,"Municipio"],["13140","Calamar","Bolívar",10.25,-74.916,"Municipio"],["13160","Cantagallo","Bolívar",7.379,-73.915,"Municipio"],["13188","Cicuco","Bolívar",9.274,-74.646,"Municipio"],["13212","Córdoba","Bolívar",9.587,-74.827,"Municipio"],["13222","Clemencia","Bolívar",10.567,-75.328,"Municipio"],["13244","El Carmen de Bolívar","Bolívar",9.719,-75.121,"Municipio"],["13248","El Guamo","Bolívar",10.031,-74.976,"Municipio"],["13268","El Peñón","Bolívar",8.988,-73.949,"Municipio"],["13300","Hatillo de Loba","Bolívar",8.956,-74.078,"Municipio"],["13430","Magangué","Bolívar",9.264,-74.767,"Municipio"],["13433","Mahates","Bolívar",10.233,-75.192,"Municipio"],["13440","Margarita","Bolívar",9.158,-74.285,"Municipio"],["13442","María La Baja","Bolívar",9.982,-75.301,"Municipio"],["13458","Montecristo","Bolívar",8.297,-74.471,"Municipio"],["13468","Santa Cruz de Mompox","Bolívar",9.244,-74.428,"Municipio"],["13473","Morales","Bolívar",8.277,-73.868,"Municipio"],["13490","Norosí","Bolívar",8.526,-74.038,"Municipio"],["13549","Pinillos","Bolívar",8.915,-74.462,"Municipio"],["13580","Regidor","Bolívar",8.666,-73.822,"Municipio"],["13600","Río Viejo","Bolívar",8.588,-73.84,"Municipio"],["13620","San Cristóbal","Bolívar",10.393,-75.065,"Municipio"],["13647","San Estanislao","Bolívar",10.399,-75.153,"Municipio"],["13650","San Fernando","Bolívar",9.214,-74.324,"Municipio"],["13654","San Jacinto","Bolívar",9.83,-75.121,"Municipio"],["13655","San Jacinto del Cauca","Bolívar",8.252,-74.721,"Municipio"],["13657","San Juan Nepomuceno","Bolívar",9.954,-75.082,"Municipio"],["13667","San Martín de Loba","Bolívar",8.937,-74.039,"Municipio"],["13670","San Pablo","Bolívar",7.477,-73.925,"Municipio"],["13673","Santa Catalina","Bolívar",10.605,-75.288,"Municipio"],["13683","Santa Rosa","Bolívar",10.444,-75.37,"Municipio"],["13688","Santa Rosa del Sur","Bolívar",7.964,-74.052,"Municipio"],["13744","Simití","Bolívar",7.954,-73.947,"Municipio"],["13760","Soplaviento","Bolívar",10.388,-75.136,"Municipio"],["13780","Talaigua Nuevo","Bolívar",9.304,-74.567,"Municipio"],["13810","Tiquisio","Bolívar",8.559,-74.263,"Municipio"],["13836","Turbaco","Bolívar",10.348,-75.427,"Municipio"],["13838","Turbaná","Bolívar",10.275,-75.443,"Municipio"],["13873","Villanueva","Bolívar",10.444,-75.276,"Municipio"],["13894","Zambrano","Bolívar",9.746,-74.818,"Municipio"],["15001","Tunja","Boyacá",5.54,-73.356,"Municipio"],["15022","Almeida","Boyacá",4.971,-73.379,"Municipio"],["15047","Aquitania","Boyacá",5.519,-72.884,"Municipio"],["15051","Arcabuco","Boyacá",5.756,-73.438,"Municipio"],["15087","Belén","Boyacá",5.989,-72.912,"Municipio"],["15090","Berbeo","Boyacá",5.227,-73.127,"Municipio"],["15092","Betéitiva","Boyacá",5.91,-72.809,"Municipio"],["15097","Boavita","Boyacá",6.331,-72.585,"Municipio"],["15104","Boyacá","Boyacá",5.455,-73.362,"Municipio"],["15106","Briceño","Boyacá",5.691,-73.923,"Municipio"],["15109","Buenavista","Boyacá",5.513,-73.942,"Municipio"],["15114","Busbanzá","Boyacá",5.831,-72.884,"Municipio"],["15131","Caldas","Boyacá",5.555,-73.866,"Municipio"],["15135","Campohermoso","Boyacá",5.032,-73.104,"Municipio"],["15162","Cerinza","Boyacá",5.956,-72.948,"Municipio"],["15172","Chinavita","Boyacá",5.167,-73.368,"Municipio"],["15176","Chiquinquirá","Boyacá",5.614,-73.819,"Municipio"],["15180","Chiscas","Boyacá",6.553,-72.501,"Municipio"],["15183","Chita","Boyacá",6.187,-72.472,"Municipio"],["15185","Chitaraque","Boyacá",6.027,-73.447,"Municipio"],["15187","Chivatá","Boyacá",5.559,-73.283,"Municipio"],["15189","Ciénega","Boyacá",5.409,-73.296,"Municipio"],["15204","Cómbita","Boyacá",5.635,-73.324,"Municipio"],["15212","Coper","Boyacá",5.475,-74.046,"Municipio"],["15215","Corrales","Boyacá",5.828,-72.845,"Municipio"],["15218","Covarachía","Boyacá",6.5,-72.739,"Municipio"],["15223","Cubará","Boyacá",6.997,-72.108,"Municipio"],["15224","Cucaita","Boyacá",5.544,-73.454,"Municipio"],["15226","Cuítiva","Boyacá",5.58,-72.966,"Municipio"],["15232","Chíquiza","Boyacá",5.64,-73.449,"Municipio"],["15236","Chivor","Boyacá",4.888,-73.368,"Municipio"],["15238","Duitama","Boyacá",5.823,-73.031,"Municipio"],["15244","El Cocuy","Boyacá",6.408,-72.445,"Municipio"],["15248","El Espino","Boyacá",6.483,-72.497,"Municipio"],["15272","Firavitoba","Boyacá",5.669,-72.993,"Municipio"],["15276","Floresta","Boyacá",5.86,-72.918,"Municipio"],["15293","Gachantivá","Boyacá",5.752,-73.549,"Municipio"],["15296","Gámeza","Boyacá",5.802,-72.806,"Municipio"],["15299","Garagoa","Boyacá",5.083,-73.364,"Municipio"],["15317","Guacamayas","Boyacá",6.46,-72.501,"Municipio"],["15322","Guateque","Boyacá",5.007,-73.471,"Municipio"],["15325","Guayatá","Boyacá",4.967,-73.49,"Municipio"],["15332","Güicán de la Sierra","Boyacá",6.463,-72.412,"Municipio"],["15362","Iza","Boyacá",5.612,-72.98,"Municipio"],["15367","Jenesano","Boyacá",5.386,-73.364,"Municipio"],["15368","Jericó","Boyacá",6.146,-72.571,"Municipio"],["15377","Labranzagrande","Boyacá",5.563,-72.578,"Municipio"],["15380","La Capilla","Boyacá",5.096,-73.444,"Municipio"],["15401","La Victoria","Boyacá",5.524,-74.234,"Municipio"],["15403","La Uvita","Boyacá",6.316,-72.56,"Municipio"],["15407","Villa de Leyva","Boyacá",5.632,-73.525,"Municipio"],["15425","Macanal","Boyacá",4.972,-73.32,"Municipio"],["15442","Maripí","Boyacá",5.55,-74.004,"Municipio"],["15455","Miraflores","Boyacá",5.197,-73.146,"Municipio"],["15464","Mongua","Boyacá",5.754,-72.798,"Municipio"],["15466","Monguí","Boyacá",5.723,-72.849,"Municipio"],["15469","Moniquirá","Boyacá",5.876,-73.573,"Municipio"],["15476","Motavita","Boyacá",5.578,-73.368,"Municipio"],["15480","Muzo","Boyacá",5.533,-74.103,"Municipio"],["15491","Nobsa","Boyacá",5.768,-72.937,"Municipio"],["15494","Nuevo Colón","Boyacá",5.355,-73.457,"Municipio"],["15500","Oicatá","Boyacá",5.595,-73.308,"Municipio"],["15507","Otanche","Boyacá",5.658,-74.181,"Municipio"],["15511","Pachavita","Boyacá",5.14,-73.397,"Municipio"],["15514","Páez","Boyacá",5.097,-73.053,"Municipio"],["15516","Paipa","Boyacá",5.78,-73.118,"Municipio"],["15518","Pajarito","Boyacá",5.294,-72.703,"Municipio"],["15522","Panqueba","Boyacá",6.443,-72.459,"Municipio"],["15531","Pauna","Boyacá",5.656,-73.978,"Municipio"],["15533","Paya","Boyacá",5.626,-72.424,"Municipio"],["15537","Paz de Río","Boyacá",5.988,-72.749,"Municipio"],["15542","Pesca","Boyacá",5.559,-73.051,"Municipio"],["15550","Pisba","Boyacá",5.721,-72.486,"Municipio"],["15572","Puerto Boyacá","Boyacá",5.977,-74.588,"Municipio"],["15580","Quípama","Boyacá",5.521,-74.18,"Municipio"],["15599","Ramiriquí","Boyacá",5.4,-73.335,"Municipio"],["15600","Ráquira","Boyacá",5.539,-73.633,"Municipio"],["15621","Rondón","Boyacá",5.357,-73.208,"Municipio"],["15632","Saboyá","Boyacá",5.698,-73.764,"Municipio"],["15638","Sáchica","Boyacá",5.584,-73.543,"Municipio"],["15646","Samacá","Boyacá",5.492,-73.486,"Municipio"],["15660","San Eduardo","Boyacá",5.224,-73.078,"Municipio"],["15664","San José de Pare","Boyacá",6.019,-73.545,"Municipio"],["15667","San Luis de Gaceno","Boyacá",4.82,-73.168,"Municipio"],["15673","San Mateo","Boyacá",6.402,-72.555,"Municipio"],["15676","San Miguel de Sema","Boyacá",5.518,-73.722,"Municipio"],["15681","San Pablo de Borbur","Boyacá",5.651,-74.07,"Municipio"],["15686","Santana","Boyacá",6.057,-73.482,"Municipio"],["15690","Santa María","Boyacá",4.857,-73.264,"Municipio"],["15693","Santa Rosa de Viterbo","Boyacá",5.875,-72.982,"Municipio"],["15696","Santa Sofía","Boyacá",5.713,-73.603,"Municipio"],["15720","Sativanorte","Boyacá",6.131,-72.708,"Municipio"],["15723","Sativasur","Boyacá",6.093,-72.712,"Municipio"],["15740","Siachoque","Boyacá",5.512,-73.245,"Municipio"],["15753","Soatá","Boyacá",6.332,-72.684,"Municipio"],["15755","Socotá","Boyacá",6.041,-72.637,"Municipio"],["15757","Socha","Boyacá",5.997,-72.692,"Municipio"],["15759","Sogamoso","Boyacá",5.724,-72.924,"Municipio"],["15761","Somondoco","Boyacá",4.986,-73.433,"Municipio"],["15762","Sora","Boyacá",5.567,-73.45,"Municipio"],["15763","Sotaquirá","Boyacá",5.765,-73.247,"Municipio"],["15764","Soracá","Boyacá",5.501,-73.333,"Municipio"],["15774","Susacón","Boyacá",6.23,-72.69,"Municipio"],["15776","Sutamarchán","Boyacá",5.62,-73.621,"Municipio"],["15778","Sutatenza","Boyacá",5.023,-73.452,"Municipio"],["15790","Tasco","Boyacá",5.91,-72.781,"Municipio"],["15798","Tenza","Boyacá",5.077,-73.421,"Municipio"],["15804","Tibaná","Boyacá",5.317,-73.396,"Municipio"],["15806","Tibasosa","Boyacá",5.747,-72.999,"Municipio"],["15808","Tinjacá","Boyacá",5.58,-73.647,"Municipio"],["15810","Tipacoque","Boyacá",6.419,-72.692,"Municipio"],["15814","Toca","Boyacá",5.566,-73.185,"Municipio"],["15816","Togüí","Boyacá",5.937,-73.514,"Municipio"],["15820","Tópaga","Boyacá",5.768,-72.832,"Municipio"],["15822","Tota","Boyacá",5.56,-72.986,"Municipio"],["15832","Tununguá","Boyacá",5.731,-73.933,"Municipio"],["15835","Turmequé","Boyacá",5.323,-73.492,"Municipio"],["15837","Tuta","Boyacá",5.689,-73.23,"Municipio"],["15839","Tutazá","Boyacá",6.033,-72.856,"Municipio"],["15842","Úmbita","Boyacá",5.221,-73.457,"Municipio"],["15861","Ventaquemada","Boyacá",5.369,-73.522,"Municipio"],["15879","Viracachá","Boyacá",5.437,-73.297,"Municipio"],["15897","Zetaquira","Boyacá",5.283,-73.171,"Municipio"],["17001","Manizales","Caldas",5.058,-75.491,"Municipio"],["17013","Aguadas","Caldas",5.61,-75.455,"Municipio"],["17042","Anserma","Caldas",5.236,-75.784,"Municipio"],["17050","Aranzazu","Caldas",5.271,-75.491,"Municipio"],["17088","Belalcázar","Caldas",4.994,-75.812,"Municipio"],["17174","Chinchiná","Caldas",4.985,-75.608,"Municipio"],["17272","Filadelfia","Caldas",5.297,-75.562,"Municipio"],["17380","La Dorada","Caldas",5.461,-74.669,"Municipio"],["17388","La Merced","Caldas",5.396,-75.546,"Municipio"],["17433","Manzanares","Caldas",5.256,-75.153,"Municipio"],["17442","Marmato","Caldas",5.474,-75.6,"Municipio"],["17444","Marquetalia","Caldas",5.298,-75.053,"Municipio"],["17446","Marulanda","Caldas",5.284,-75.26,"Municipio"],["17486","Neira","Caldas",5.167,-75.52,"Municipio"],["17495","Norcasia","Caldas",5.575,-74.89,"Municipio"],["17513","Pácora","Caldas",5.527,-75.46,"Municipio"],["17524","Palestina","Caldas",5.018,-75.625,"Municipio"],["17541","Pensilvania","Caldas",5.383,-75.16,"Municipio"],["17614","Riosucio","Caldas",5.424,-75.702,"Municipio"],["17616","Risaralda","Caldas",5.165,-75.767,"Municipio"],["17653","Salamina","Caldas",5.403,-75.487,"Municipio"],["17662","Samaná","Caldas",5.413,-74.992,"Municipio"],["17665","San José","Caldas",5.082,-75.792,"Municipio"],["17777","Supía","Caldas",5.447,-75.65,"Municipio"],["17867","Victoria","Caldas",5.317,-74.911,"Municipio"],["17873","Villamaría","Caldas",5.039,-75.502,"Municipio"],["17877","Viterbo","Caldas",5.063,-75.871,"Municipio"],["18001","Florencia","Caquetá",1.618,-75.61,"Municipio"],["18029","Albania","Caquetá",1.329,-75.878,"Municipio"],["18094","Belén de los Andaquíes","Caquetá",1.416,-75.872,"Municipio"],["18150","Cartagena del Chairá","Caquetá",1.332,-74.848,"Municipio"],["18205","Curillo","Caquetá",1.033,-75.919,"Municipio"],["18247","El Doncello","Caquetá",1.68,-75.284,"Municipio"],["18256","El Paujíl","Caquetá",1.57,-75.326,"Municipio"],["18410","La Montañita","Caquetá",1.479,-75.436,"Municipio"],["18460","Milán","Caquetá",1.29,-75.507,"Municipio"],["18479","Morelia","Caquetá",1.487,-75.724,"Municipio"],["18592","Puerto Rico","Caquetá",1.909,-75.158,"Municipio"],["18610","San José del Fragua","Caquetá",1.33,-75.974,"Municipio"],["18753","San Vicente del Caguán","Caquetá",2.119,-74.768,"Municipio"],["18756","Solano","Caquetá",0.699,-75.254,"Municipio"],["18785","Solita","Caquetá",0.877,-75.62,"Municipio"],["18860","Valparaíso","Caquetá",1.195,-75.707,"Municipio"],["19001","Popayán","Cauca",2.46,-76.599,"Municipio"],["19022","Almaguer","Cauca",1.913,-76.856,"Municipio"],["19050","Argelia","Cauca",2.257,-77.249,"Municipio"],["19075","Balboa","Cauca",2.041,-77.216,"Municipio"],["19100","Bolívar","Cauca",1.838,-76.966,"Municipio"],["19110","Buenos Aires","Cauca",3.015,-76.642,"Municipio"],["19130","Cajibío","Cauca",2.623,-76.571,"Municipio"],["19137","Caldono","Cauca",2.798,-76.484,"Municipio"],["19142","Caloto","Cauca",3.035,-76.409,"Municipio"],["19212","Corinto","Cauca",3.174,-76.262,"Municipio"],["19256","El Tambo","Cauca",2.451,-76.811,"Municipio"],["19290","Florencia","Cauca",1.683,-77.073,"Municipio"],["19300","Guachené","Cauca",3.134,-76.392,"Municipio"],["19318","Guapi","Cauca",2.571,-77.888,"Municipio"],["19355","Inzá","Cauca",2.549,-76.064,"Municipio"],["19364","Jambaló","Cauca",2.778,-76.324,"Municipio"],["19392","La Sierra","Cauca",2.179,-76.763,"Municipio"],["19397","La Vega","Cauca",2.002,-76.779,"Municipio"],["19418","López de Micay","Cauca",2.847,-77.248,"Municipio"],["19450","Mercaderes","Cauca",1.789,-77.164,"Municipio"],["19455","Miranda","Cauca",3.255,-76.229,"Municipio"],["19473","Morales","Cauca",2.755,-76.629,"Municipio"],["19513","Padilla","Cauca",3.221,-76.313,"Municipio"],["19517","Páez","Cauca",2.646,-75.971,"Municipio"],["19532","Patía","Cauca",2.116,-76.981,"Municipio"],["19533","Piamonte","Cauca",1.118,-76.328,"Municipio"],["19548","Piendamó - Tunía","Cauca",2.642,-76.529,"Municipio"],["19573","Puerto Tejada","Cauca",3.233,-76.418,"Municipio"],["19585","Puracé","Cauca",2.342,-76.497,"Municipio"],["19622","Rosas","Cauca",2.261,-76.74,"Municipio"],["19693","San Sebastián","Cauca",1.838,-76.769,"Municipio"],["19698","Santander de Quilichao","Cauca",3.015,-76.485,"Municipio"],["19701","Santa Rosa","Cauca",1.701,-76.573,"Municipio"],["19743","Silvia","Cauca",2.612,-76.38,"Municipio"],["19760","Sotará - Paispamba","Cauca",2.253,-76.613,"Municipio"],["19780","Suárez","Cauca",2.96,-76.694,"Municipio"],["19785","Sucre","Cauca",2.038,-76.926,"Municipio"],["19807","Timbío","Cauca",2.35,-76.684,"Municipio"],["19809","Timbiquí","Cauca",2.777,-77.668,"Municipio"],["19821","Toribío","Cauca",2.953,-76.27,"Municipio"],["19824","Totoró","Cauca",2.51,-76.404,"Municipio"],["19845","Villa Rica","Cauca",3.178,-76.458,"Municipio"],["20001","Valledupar","Cesar",10.46,-73.259,"Municipio"],["20011","Aguachica","Cesar",8.307,-73.614,"Municipio"],["20013","Agustín Codazzi","Cesar",10.04,-73.238,"Municipio"],["20032","Astrea","Cesar",9.498,-73.976,"Municipio"],["20045","Becerril","Cesar",9.704,-73.279,"Municipio"],["20060","Bosconia","Cesar",9.975,-73.889,"Municipio"],["20175","Chimichagua","Cesar",9.259,-73.813,"Municipio"],["20178","Chiriguaná","Cesar",9.361,-73.6,"Municipio"],["20228","Curumaní","Cesar",9.202,-73.541,"Municipio"],["20238","El Copey","Cesar",10.15,-73.963,"Municipio"],["20250","El Paso","Cesar",9.668,-73.742,"Municipio"],["20295","Gamarra","Cesar",8.325,-73.738,"Municipio"],["20310","González","Cesar",8.39,-73.38,"Municipio"],["20383","La Gloria","Cesar",8.619,-73.803,"Municipio"],["20400","La Jagua de Ibirico","Cesar",9.564,-73.334,"Municipio"],["20443","Manaure Balcón del Cesar","Cesar",10.391,-73.029,"Municipio"],["20517","Pailitas","Cesar",8.959,-73.626,"Municipio"],["20550","Pelaya","Cesar",8.689,-73.667,"Municipio"],["20570","Pueblo Bello","Cesar",10.417,-73.586,"Municipio"],["20614","Río de Oro","Cesar",8.292,-73.386,"Municipio"],["20621","La Paz","Cesar",10.388,-73.171,"Municipio"],["20710","San Alberto","Cesar",7.761,-73.394,"Municipio"],["20750","San Diego","Cesar",10.333,-73.181,"Municipio"],["20770","San Martín","Cesar",8.0,-73.511,"Municipio"],["20787","Tamalameque","Cesar",8.862,-73.812,"Municipio"],["23001","Montería","Córdoba",8.76,-75.873,"Municipio"],["23068","Ayapel","Córdoba",8.314,-75.146,"Municipio"],["23079","Buenavista","Córdoba",8.221,-75.481,"Municipio"],["23090","Canalete","Córdoba",8.787,-76.241,"Municipio"],["23162","Cereté","Córdoba",8.889,-75.796,"Municipio"],["23168","Chimá","Córdoba",9.15,-75.627,"Municipio"],["23182","Chinú","Córdoba",9.105,-75.4,"Municipio"],["23189","Ciénaga de Oro","Córdoba",8.876,-75.621,"Municipio"],["23300","Cotorra","Córdoba",9.037,-75.799,"Municipio"],["23350","La Apartada","Córdoba",8.05,-75.336,"Municipio"],["23417","Lorica","Córdoba",9.241,-75.816,"Municipio"],["23419","Los Córdobas","Córdoba",8.892,-76.355,"Municipio"],["23464","Momil","Córdoba",9.241,-75.678,"Municipio"],["23466","Montelíbano","Córdoba",7.974,-75.417,"Municipio"],["23500","Moñitos","Córdoba",9.245,-76.129,"Municipio"],["23555","Planeta Rica","Córdoba",8.408,-75.583,"Municipio"],["23570","Pueblo Nuevo","Córdoba",8.504,-75.508,"Municipio"],["23574","Puerto Escondido","Córdoba",9.005,-76.26,"Municipio"],["23580","Puerto Libertador","Córdoba",7.889,-75.672,"Municipio"],["23586","Purísima de la Concepción","Córdoba",9.239,-75.725,"Municipio"],["23660","Sahagún","Córdoba",8.943,-75.446,"Municipio"],["23670","San Andrés de Sotavento","Córdoba",9.145,-75.509,"Municipio"],["23672","San Antero","Córdoba",9.376,-75.761,"Municipio"],["23675","San Bernardo del Viento","Córdoba",9.352,-75.955,"Municipio"],["23678","San Carlos","Córdoba",8.799,-75.699,"Municipio"],["23682","San José de Uré","Córdoba",7.787,-75.533,"Municipio"],["23686","San Pelayo","Córdoba",8.958,-75.836,"Municipio"],["23807","Tierralta","Córdoba",8.171,-76.06,"Municipio"],["23815","Tuchín","Córdoba",9.187,-75.554,"Municipio"],["23855","Valencia","Córdoba",8.255,-76.151,"Municipio"],["25001","Agua de Dios","Cundinamarca",4.375,-74.669,"Municipio"],["25019","Albán","Cundinamarca",4.878,-74.438,"Municipio"],["25035","Anapoima","Cundinamarca",4.563,-74.529,"Municipio"],["25040","Anolaima","Cundinamarca",4.762,-74.464,"Municipio"],["25053","Arbeláez","Cundinamarca",4.273,-74.415,"Municipio"],["25086","Beltrán","Cundinamarca",4.803,-74.742,"Municipio"],["25095","Bituima","Cundinamarca",4.872,-74.54,"Municipio"],["25099","Bojacá","Cundinamarca",4.737,-74.345,"Municipio"],["25120","Cabrera","Cundinamarca",3.985,-74.485,"Municipio"],["25123","Cachipay","Cundinamarca",4.731,-74.436,"Municipio"],["25126","Cajicá","Cundinamarca",4.92,-74.023,"Municipio"],["25148","Caparrapí","Cundinamarca",5.348,-74.491,"Municipio"],["25151","Cáqueza","Cundinamarca",4.404,-73.946,"Municipio"],["25154","Carmen de Carupa","Cundinamarca",5.349,-73.901,"Municipio"],["25168","Chaguaní","Cundinamarca",4.949,-74.593,"Municipio"],["25175","Chía","Cundinamarca",4.867,-74.05,"Municipio"],["25178","Chipaque","Cundinamarca",4.443,-74.045,"Municipio"],["25181","Choachí","Cundinamarca",4.527,-73.923,"Municipio"],["25183","Chocontá","Cundinamarca",5.145,-73.684,"Municipio"],["25200","Cogua","Cundinamarca",5.062,-73.978,"Municipio"],["25214","Cota","Cundinamarca",4.813,-74.103,"Municipio"],["25224","Cucunubá","Cundinamarca",5.25,-73.766,"Municipio"],["25245","El Colegio","Cundinamarca",4.578,-74.442,"Municipio"],["25258","El Peñón","Cundinamarca",5.249,-74.29,"Municipio"],["25260","El Rosal","Cundinamarca",4.851,-74.263,"Municipio"],["25269","Facatativá","Cundinamarca",4.813,-74.35,"Municipio"],["25279","Fómeque","Cundinamarca",4.485,-73.893,"Municipio"],["25281","Fosca","Cundinamarca",4.339,-73.939,"Municipio"],["25286","Funza","Cundinamarca",4.71,-74.202,"Municipio"],["25288","Fúquene","Cundinamarca",5.404,-73.796,"Municipio"],["25290","Fusagasugá","Cundinamarca",4.337,-74.375,"Municipio"],["25293","Gachalá","Cundinamarca",4.694,-73.52,"Municipio"],["25295","Gachancipá","Cundinamarca",4.991,-73.873,"Municipio"],["25297","Gachetá","Cundinamarca",4.816,-73.636,"Municipio"],["25299","Gama","Cundinamarca",4.763,-73.611,"Municipio"],["25307","Girardot","Cundinamarca",4.313,-74.798,"Municipio"],["25312","Granada","Cundinamarca",4.52,-74.351,"Municipio"],["25317","Guachetá","Cundinamarca",5.383,-73.687,"Municipio"],["25320","Guaduas","Cundinamarca",5.072,-74.603,"Municipio"],["25322","Guasca","Cundinamarca",4.867,-73.877,"Municipio"],["25324","Guataquí","Cundinamarca",4.518,-74.79,"Municipio"],["25326","Guatavita","Cundinamarca",4.935,-73.833,"Municipio"],["25328","Guayabal de Síquima","Cundinamarca",4.878,-74.467,"Municipio"],["25335","Guayabetal","Cundinamarca",4.215,-73.815,"Municipio"],["25339","Gutiérrez","Cundinamarca",4.255,-74.003,"Municipio"],["25368","Jerusalén","Cundinamarca",4.562,-74.695,"Municipio"],["25372","Junín","Cundinamarca",4.791,-73.663,"Municipio"],["25377","La Calera","Cundinamarca",4.721,-73.968,"Municipio"],["25386","La Mesa","Cundinamarca",4.631,-74.462,"Municipio"],["25394","La Palma","Cundinamarca",5.359,-74.391,"Municipio"],["25398","La Peña","Cundinamarca",5.199,-74.394,"Municipio"],["25402","La Vega","Cundinamarca",4.998,-74.337,"Municipio"],["25407","Lenguazaque","Cundinamarca",5.306,-73.712,"Municipio"],["25426","Machetá","Cundinamarca",5.08,-73.608,"Municipio"],["25430","Madrid","Cundinamarca",4.733,-74.266,"Municipio"],["25436","Manta","Cundinamarca",5.009,-73.54,"Municipio"],["25438","Medina","Cundinamarca",4.506,-73.348,"Municipio"],["25473","Mosquera","Cundinamarca",4.707,-74.221,"Municipio"],["25483","Nariño","Cundinamarca",4.4,-74.825,"Municipio"],["25486","Nemocón","Cundinamarca",5.069,-73.878,"Municipio"],["25488","Nilo","Cundinamarca",4.306,-74.62,"Municipio"],["25489","Nimaima","Cundinamarca",5.126,-74.386,"Municipio"],["25491","Nocaima","Cundinamarca",5.069,-74.379,"Municipio"],["25506","Venecia","Cundinamarca",4.089,-74.478,"Municipio"],["25513","Pacho","Cundinamarca",5.137,-74.156,"Municipio"],["25518","Paime","Cundinamarca",5.37,-74.152,"Municipio"],["25524","Pandi","Cundinamarca",4.19,-74.487,"Municipio"],["25530","Paratebueno","Cundinamarca",4.375,-73.213,"Municipio"],["25535","Pasca","Cundinamarca",4.309,-74.302,"Municipio"],["25572","Puerto Salgar","Cundinamarca",5.465,-74.654,"Municipio"],["25580","Pulí","Cundinamarca",4.682,-74.714,"Municipio"],["25592","Quebradanegra","Cundinamarca",5.118,-74.48,"Municipio"],["25594","Quetame","Cundinamarca",4.33,-73.863,"Municipio"],["25596","Quipile","Cundinamarca",4.745,-74.534,"Municipio"],["25599","Apulo","Cundinamarca",4.52,-74.594,"Municipio"],["25612","Ricaurte","Cundinamarca",4.282,-74.773,"Municipio"],["25645","San Antonio del Tequendama","Cundinamarca",4.616,-74.351,"Municipio"],["25649","San Bernardo","Cundinamarca",4.179,-74.423,"Municipio"],["25653","San Cayetano","Cundinamarca",5.333,-74.025,"Municipio"],["25658","San Francisco","Cundinamarca",4.973,-74.29,"Municipio"],["25662","San Juan de Rioseco","Cundinamarca",4.848,-74.622,"Municipio"],["25718","Sasaima","Cundinamarca",4.962,-74.433,"Municipio"],["25736","Sesquilé","Cundinamarca",5.045,-73.796,"Municipio"],["25740","Sibaté","Cundinamarca",4.493,-74.258,"Municipio"],["25743","Silvania","Cundinamarca",4.382,-74.406,"Municipio"],["25745","Simijaca","Cundinamarca",5.505,-73.851,"Municipio"],["25754","Soacha","Cundinamarca",4.579,-74.215,"Municipio"],["25758","Sopó","Cundinamarca",4.915,-73.943,"Municipio"],["25769","Subachoque","Cundinamarca",4.929,-74.173,"Municipio"],["25772","Suesca","Cundinamarca",5.103,-73.798,"Municipio"],["25777","Supatá","Cundinamarca",5.062,-74.235,"Municipio"],["25779","Susa","Cundinamarca",5.455,-73.814,"Municipio"],["25781","Sutatausa","Cundinamarca",5.247,-73.853,"Municipio"],["25785","Tabio","Cundinamarca",4.917,-74.096,"Municipio"],["25793","Tausa","Cundinamarca",5.196,-73.888,"Municipio"],["25797","Tena","Cundinamarca",4.655,-74.389,"Municipio"],["25799","Tenjo","Cundinamarca",4.872,-74.144,"Municipio"],["25805","Tibacuy","Cundinamarca",4.349,-74.453,"Municipio"],["25807","Tibirita","Cundinamarca",5.052,-73.505,"Municipio"],["25815","Tocaima","Cundinamarca",4.459,-74.636,"Municipio"],["25817","Tocancipá","Cundinamarca",4.965,-73.912,"Municipio"],["25823","Topaipí","Cundinamarca",5.336,-74.301,"Municipio"],["25839","Ubalá","Cundinamarca",4.748,-73.531,"Municipio"],["25841","Ubaque","Cundinamarca",4.484,-73.933,"Municipio"],["25843","Villa de San Diego de Ubaté","Cundinamarca",5.307,-73.814,"Municipio"],["25845","Une","Cundinamarca",4.402,-74.025,"Municipio"],["25851","Útica","Cundinamarca",5.191,-74.483,"Municipio"],["25862","Vergara","Cundinamarca",5.117,-74.346,"Municipio"],["25867","Vianí","Cundinamarca",4.875,-74.561,"Municipio"],["25871","Villagómez","Cundinamarca",5.273,-74.195,"Municipio"],["25873","Villapinzón","Cundinamarca",5.216,-73.596,"Municipio"],["25875","Villeta","Cundinamarca",5.013,-74.47,"Municipio"],["25878","Viotá","Cundinamarca",4.439,-74.523,"Municipio"],["25885","Yacopí","Cundinamarca",5.459,-74.338,"Municipio"],["25898","Zipacón","Cundinamarca",4.76,-74.38,"Municipio"],["25899","Zipaquirá","Cundinamarca",5.025,-73.994,"Municipio"],["27001","Quibdó","Chocó",5.682,-76.638,"Municipio"],["27006","Acandí","Chocó",8.512,-77.28,"Municipio"],["27025","Alto Baudó","Chocó",5.516,-76.974,"Municipio"],["27050","Atrato","Chocó",5.531,-76.636,"Municipio"],["27073","Bagadó","Chocó",5.41,-76.416,"Municipio"],["27075","Bahía Solano","Chocó",6.223,-77.401,"Municipio"],["27077","Bajo Baudó","Chocó",4.955,-77.366,"Municipio"],["27099","Bojayá","Chocó",6.56,-76.887,"Municipio"],["27135","El Cantón del San Pablo","Chocó",5.335,-76.727,"Municipio"],["27150","Carmen del Darién","Chocó",7.158,-76.971,"Municipio"],["27160","Cértegui","Chocó",5.371,-76.608,"Municipio"],["27205","Condoto","Chocó",5.091,-76.651,"Municipio"],["27245","El Carmen de Atrato","Chocó",5.9,-76.142,"Municipio"],["27250","El Litoral del San Juan","Chocó",4.26,-77.364,"Municipio"],["27361","Istmina","Chocó",5.154,-76.685,"Municipio"],["27372","Juradó","Chocó",7.104,-77.763,"Municipio"],["27413","Lloró","Chocó",5.498,-76.545,"Municipio"],["27425","Medio Atrato","Chocó",5.995,-76.783,"Municipio"],["27430","Medio Baudó","Chocó",5.192,-76.951,"Municipio"],["27450","Medio San Juan","Chocó",5.098,-76.694,"Municipio"],["27491","Nóvita","Chocó",4.956,-76.609,"Municipio"],["27493","Nuevo Belén de Bajirá","Chocó",7.372,-76.717,"Municipio"],["27495","Nuquí","Chocó",5.71,-77.266,"Municipio"],["27580","Río Iró","Chocó",5.186,-76.473,"Municipio"],["27600","Río Quito","Chocó",5.484,-76.741,"Municipio"],["27615","Riosucio","Chocó",7.437,-77.113,"Municipio"],["27660","San José del Palmar","Chocó",4.897,-76.234,"Municipio"],["27745","Sipí","Chocó",4.653,-76.643,"Municipio"],["27787","Tadó","Chocó",5.265,-76.559,"Municipio"],["27800","Unguía","Chocó",8.044,-77.093,"Municipio"],["27810","Unión Panamericana","Chocó",5.281,-76.63,"Municipio"],["41001","Neiva","Huila",2.935,-75.277,"Municipio"],["41006","Acevedo","Huila",1.805,-75.889,"Municipio"],["41013","Agrado","Huila",2.26,-75.772,"Municipio"],["41016","Aipe","Huila",3.224,-75.239,"Municipio"],["41020","Algeciras","Huila",2.522,-75.315,"Municipio"],["41026","Altamira","Huila",2.064,-75.788,"Municipio"],["41078","Baraya","Huila",3.152,-75.055,"Municipio"],["41132","Campoalegre","Huila",2.687,-75.326,"Municipio"],["41206","Colombia","Huila",3.377,-74.803,"Municipio"],["41244","Elías","Huila",2.013,-75.938,"Municipio"],["41298","Garzón","Huila",2.196,-75.627,"Municipio"],["41306","Gigante","Huila",2.384,-75.548,"Municipio"],["41319","Guadalupe","Huila",2.024,-75.757,"Municipio"],["41349","Hobo","Huila",2.581,-75.448,"Municipio"],["41357","Íquira","Huila",2.649,-75.634,"Municipio"],["41359","Isnos","Huila",1.929,-76.218,"Municipio"],["41378","La Argentina","Huila",2.198,-75.98,"Municipio"],["41396","La Plata","Huila",2.389,-75.891,"Municipio"],["41483","Nátaga","Huila",2.545,-75.809,"Municipio"],["41503","Oporapa","Huila",2.025,-75.995,"Municipio"],["41518","Paicol","Huila",2.45,-75.773,"Municipio"],["41524","Palermo","Huila",2.89,-75.435,"Municipio"],["41530","Palestina","Huila",1.724,-76.133,"Municipio"],["41548","Pital","Huila",2.267,-75.805,"Municipio"],["41551","Pitalito","Huila",1.853,-76.049,"Municipio"],["41615","Rivera","Huila",2.778,-75.259,"Municipio"],["41660","Saladoblanco","Huila",1.993,-76.045,"Municipio"],["41668","San Agustín","Huila",1.881,-76.27,"Municipio"],["41676","Santa María","Huila",2.94,-75.586,"Municipio"],["41770","Suaza","Huila",1.976,-75.795,"Municipio"],["41791","Tarqui","Huila",2.111,-75.824,"Municipio"],["41797","Tesalia","Huila",2.486,-75.73,"Municipio"],["41799","Tello","Huila",3.068,-75.139,"Municipio"],["41801","Teruel","Huila",2.741,-75.567,"Municipio"],["41807","Timaná","Huila",1.975,-75.932,"Municipio"],["41872","Villavieja","Huila",3.219,-75.217,"Municipio"],["41885","Yaguará","Huila",2.665,-75.518,"Municipio"],["44001","Riohacha","La Guajira",11.529,-72.912,"Municipio"],["44035","Albania","La Guajira",11.152,-72.612,"Municipio"],["44078","Barrancas","La Guajira",10.959,-72.794,"Municipio"],["44090","Dibulla","La Guajira",11.272,-73.308,"Municipio"],["44098","Distracción","La Guajira",10.898,-72.887,"Municipio"],["44110","El Molino","La Guajira",10.654,-72.927,"Municipio"],["44279","Fonseca","La Guajira",10.887,-72.846,"Municipio"],["44378","Hatonuevo","La Guajira",11.069,-72.759,"Municipio"],["44420","La Jagua del Pilar","La Guajira",10.512,-73.073,"Municipio"],["44430","Maicao","La Guajira",11.379,-72.243,"Municipio"],["44560","Manaure","La Guajira",11.774,-72.439,"Municipio"],["44650","San Juan del Cesar","La Guajira",10.77,-73.001,"Municipio"],["44847","Uribia","La Guajira",11.712,-72.266,"Municipio"],["44855","Urumita","La Guajira",10.56,-73.013,"Municipio"],["44874","Villanueva","La Guajira",10.609,-72.978,"Municipio"],["47001","Santa Marta","Magdalena",11.205,-74.2,"Municipio"],["47030","Algarrobo","Magdalena",10.188,-74.061,"Municipio"],["47053","Aracataca","Magdalena",10.59,-74.187,"Municipio"],["47058","Ariguaní","Magdalena",9.847,-74.237,"Municipio"],["47161","Cerro de San Antonio","Magdalena",10.326,-74.868,"Municipio"],["47170","Chivolo","Magdalena",10.027,-74.622,"Municipio"],["47189","Ciénaga","Magdalena",11.007,-74.241,"Municipio"],["47205","Concordia","Magdalena",10.257,-74.833,"Municipio"],["47245","El Banco","Magdalena",9.009,-73.974,"Municipio"],["47258","El Piñón","Magdalena",10.403,-74.823,"Municipio"],["47268","El Retén","Magdalena",10.61,-74.268,"Municipio"],["47288","Fundación","Magdalena",10.514,-74.191,"Municipio"],["47318","Guamal","Magdalena",9.144,-74.224,"Municipio"],["47460","Nueva Granada","Magdalena",9.802,-74.392,"Municipio"],["47541","Pedraza","Magdalena",10.188,-74.915,"Municipio"],["47545","Pijiño del Carmen","Magdalena",9.332,-74.459,"Municipio"],["47551","Pivijay","Magdalena",10.461,-74.613,"Municipio"],["47555","Plato","Magdalena",9.797,-74.785,"Municipio"],["47570","Puebloviejo","Magdalena",10.995,-74.283,"Municipio"],["47605","Remolino","Magdalena",10.702,-74.716,"Municipio"],["47660","Sabanas de San Ángel","Magdalena",10.033,-74.214,"Municipio"],["47675","Salamina","Magdalena",10.491,-74.794,"Municipio"],["47692","San Sebastián de Buenavista","Magdalena",9.242,-74.351,"Municipio"],["47703","San Zenón","Magdalena",9.245,-74.499,"Municipio"],["47707","Santa Ana","Magdalena",9.324,-74.567,"Municipio"],["47720","Santa Bárbara de Pinto","Magdalena",9.432,-74.705,"Municipio"],["47745","Sitionuevo","Magdalena",10.775,-74.72,"Municipio"],["47798","Tenerife","Magdalena",9.898,-74.86,"Municipio"],["47960","Zapayán","Magdalena",10.168,-74.717,"Municipio"],["47980","Zona Bananera","Magdalena",10.763,-74.14,"Municipio"],["50001","Villavicencio","Meta",4.126,-73.623,"Municipio"],["50006","Acacías","Meta",3.99,-73.766,"Municipio"],["50110","Barranca de Upía","Meta",4.566,-72.961,"Municipio"],["50124","Cabuyaro","Meta",4.287,-72.792,"Municipio"],["50150","Castilla La Nueva","Meta",3.83,-73.687,"Municipio"],["50223","Cubarral","Meta",3.794,-73.838,"Municipio"],["50226","Cumaral","Meta",4.27,-73.487,"Municipio"],["50245","El Calvario","Meta",4.353,-73.713,"Municipio"],["50251","El Castillo","Meta",3.564,-73.794,"Municipio"],["50270","El Dorado","Meta",3.74,-73.835,"Municipio"],["50287","Fuente de Oro","Meta",3.463,-73.618,"Municipio"],["50313","Granada","Meta",3.547,-73.706,"Municipio"],["50318","Guamal","Meta",3.88,-73.769,"Municipio"],["50325","Mapiripán","Meta",2.897,-72.136,"Municipio"],["50330","Mesetas","Meta",3.383,-74.044,"Municipio"],["50350","La Macarena","Meta",2.177,-73.787,"Municipio"],["50370","Uribe","Meta",3.24,-74.352,"Municipio"],["50400","Lejanías","Meta",3.525,-74.024,"Municipio"],["50450","Puerto Concordia","Meta",2.624,-72.76,"Municipio"],["50568","Puerto Gaitán","Meta",4.315,-72.088,"Municipio"],["50573","Puerto López","Meta",4.093,-72.957,"Municipio"],["50577","Puerto Lleras","Meta",3.272,-73.374,"Municipio"],["50590","Puerto Rico","Meta",2.94,-73.206,"Municipio"],["50606","Restrepo","Meta",4.26,-73.565,"Municipio"],["50680","San Carlos de Guaroa","Meta",3.711,-73.242,"Municipio"],["50683","San Juan de Arama","Meta",3.374,-73.876,"Municipio"],["50686","San Juanito","Meta",4.458,-73.677,"Municipio"],["50689","San Martín","Meta",3.702,-73.696,"Municipio"],["50711","Vistahermosa","Meta",3.126,-73.751,"Municipio"],["52001","Pasto","Nariño",1.212,-77.279,"Municipio"],["52019","Albán","Nariño",1.475,-77.081,"Municipio"],["52022","Aldana","Nariño",0.882,-77.701,"Municipio"],["52036","Ancuya","Nariño",1.263,-77.515,"Municipio"],["52051","Arboleda","Nariño",1.503,-77.135,"Municipio"],["52079","Barbacoas","Nariño",1.672,-78.138,"Municipio"],["52083","Belén","Nariño",1.596,-77.016,"Municipio"],["52110","Buesaco","Nariño",1.381,-77.156,"Municipio"],["52203","Colón","Nariño",1.644,-77.02,"Municipio"],["52207","Consacá","Nariño",1.208,-77.466,"Municipio"],["52210","Contadero","Nariño",0.91,-77.549,"Municipio"],["52215","Córdoba","Nariño",0.855,-77.518,"Municipio"],["52224","Cuaspud Carlosama","Nariño",0.863,-77.729,"Municipio"],["52227","Cumbal","Nariño",0.906,-77.793,"Municipio"],["52233","Cumbitara","Nariño",1.647,-77.579,"Municipio"],["52240","Chachagüí","Nariño",1.361,-77.282,"Municipio"],["52250","El Charco","Nariño",2.48,-78.11,"Municipio"],["52254","El Peñol","Nariño",1.454,-77.439,"Municipio"],["52256","El Rosario","Nariño",1.745,-77.334,"Municipio"],["52258","El Tablón de Gómez","Nariño",1.427,-77.097,"Municipio"],["52260","El Tambo","Nariño",1.408,-77.391,"Municipio"],["52287","Funes","Nariño",1.001,-77.449,"Municipio"],["52317","Guachucal","Nariño",0.96,-77.732,"Municipio"],["52320","Guaitarilla","Nariño",1.13,-77.55,"Municipio"],["52323","Gualmatán","Nariño",0.92,-77.569,"Municipio"],["52352","Iles","Nariño",0.97,-77.521,"Municipio"],["52354","Imués","Nariño",1.055,-77.496,"Municipio"],["52356","Ipiales","Nariño",0.828,-77.646,"Municipio"],["52378","La Cruz","Nariño",1.601,-76.971,"Municipio"],["52381","La Florida","Nariño",1.298,-77.403,"Municipio"],["52385","La Llanada","Nariño",1.473,-77.581,"Municipio"],["52390","La Tola","Nariño",2.399,-78.19,"Municipio"],["52399","La Unión","Nariño",1.6,-77.131,"Municipio"],["52405","Leiva","Nariño",1.934,-77.306,"Municipio"],["52411","Linares","Nariño",1.351,-77.524,"Municipio"],["52418","Los Andes","Nariño",1.495,-77.521,"Municipio"],["52427","Magüí","Nariño",1.766,-78.183,"Municipio"],["52435","Mallama","Nariño",1.141,-77.865,"Municipio"],["52473","Mosquera","Nariño",2.507,-78.453,"Municipio"],["52480","Nariño","Nariño",1.289,-77.358,"Municipio"],["52490","Olaya Herrera","Nariño",2.347,-78.326,"Municipio"],["52506","Ospina","Nariño",1.058,-77.566,"Municipio"],["52520","Francisco Pizarro","Nariño",2.041,-78.658,"Municipio"],["52540","Policarpa","Nariño",1.627,-77.459,"Municipio"],["52560","Potosí","Nariño",0.807,-77.573,"Municipio"],["52565","Providencia","Nariño",1.238,-77.597,"Municipio"],["52573","Puerres","Nariño",0.885,-77.504,"Municipio"],["52585","Pupiales","Nariño",0.87,-77.636,"Municipio"],["52612","Ricaurte","Nariño",1.212,-77.995,"Municipio"],["52621","Roberto Payán","Nariño",1.697,-78.246,"Municipio"],["52678","Samaniego","Nariño",1.335,-77.594,"Municipio"],["52683","Sandoná","Nariño",1.283,-77.473,"Municipio"],["52685","San Bernardo","Nariño",1.514,-77.047,"Municipio"],["52687","San Lorenzo","Nariño",1.503,-77.215,"Municipio"],["52693","San Pablo","Nariño",1.669,-77.014,"Municipio"],["52694","San Pedro de Cartago","Nariño",1.552,-77.119,"Municipio"],["52696","Santa Bárbara","Nariño",2.45,-77.98,"Municipio"],["52699","Santacruz","Nariño",1.223,-77.677,"Municipio"],["52720","Sapuyes","Nariño",1.038,-77.62,"Municipio"],["52786","Taminango","Nariño",1.57,-77.281,"Municipio"],["52788","Tangua","Nariño",1.095,-77.394,"Municipio"],["52835","San Andrés de Tumaco","Nariño",1.807,-78.764,"Municipio"],["52838","Túquerres","Nariño",1.085,-77.617,"Municipio"],["52885","Yacuanquer","Nariño",1.116,-77.4,"Municipio"],["54001","San José de Cúcuta","Norte de Santander",7.906,-72.508,"Municipio"],["54003","Ábrego","Norte de Santander",8.082,-73.222,"Municipio"],["54051","Arboledas","Norte de Santander",7.643,-72.799,"Municipio"],["54099","Bochalema","Norte de Santander",7.612,-72.647,"Municipio"],["54109","Bucarasica","Norte de Santander",8.041,-72.868,"Municipio"],["54125","Cácota","Norte de Santander",7.269,-72.642,"Municipio"],["54128","Cáchira","Norte de Santander",7.741,-73.049,"Municipio"],["54172","Chinácota","Norte de Santander",7.603,-72.601,"Municipio"],["54174","Chitagá","Norte de Santander",7.138,-72.665,"Municipio"],["54206","Convención","Norte de Santander",8.47,-73.337,"Municipio"],["54223","Cucutilla","Norte de Santander",7.54,-72.773,"Municipio"],["54239","Durania","Norte de Santander",7.715,-72.658,"Municipio"],["54245","El Carmen","Norte de Santander",8.511,-73.447,"Municipio"],["54250","El Tarra","Norte de Santander",8.574,-73.096,"Municipio"],["54261","El Zulia","Norte de Santander",7.939,-72.605,"Municipio"],["54313","Gramalote","Norte de Santander",7.917,-72.787,"Municipio"],["54344","Hacarí","Norte de Santander",8.322,-73.146,"Municipio"],["54347","Herrán","Norte de Santander",7.507,-72.484,"Municipio"],["54377","Labateca","Norte de Santander",7.298,-72.496,"Municipio"],["54385","La Esperanza","Norte de Santander",7.64,-73.328,"Municipio"],["54398","La Playa","Norte de Santander",8.211,-73.24,"Municipio"],["54405","Los Patios","Norte de Santander",7.833,-72.506,"Municipio"],["54418","Lourdes","Norte de Santander",7.946,-72.832,"Municipio"],["54480","Mutiscua","Norte de Santander",7.3,-72.747,"Municipio"],["54498","Ocaña","Norte de Santander",8.249,-73.356,"Municipio"],["54518","Pamplona","Norte de Santander",7.373,-72.648,"Municipio"],["54520","Pamplonita","Norte de Santander",7.437,-72.639,"Municipio"],["54553","Puerto Santander","Norte de Santander",8.36,-72.411,"Municipio"],["54599","Ragonvalia","Norte de Santander",7.578,-72.477,"Municipio"],["54660","Salazar","Norte de Santander",7.774,-72.813,"Municipio"],["54670","San Calixto","Norte de Santander",8.402,-73.209,"Municipio"],["54673","San Cayetano","Norte de Santander",7.876,-72.625,"Municipio"],["54680","Santiago","Norte de Santander",7.866,-72.716,"Municipio"],["54720","Sardinata","Norte de Santander",8.082,-72.801,"Municipio"],["54743","Silos","Norte de Santander",7.205,-72.757,"Municipio"],["54800","Teorama","Norte de Santander",8.438,-73.287,"Municipio"],["54810","Tibú","Norte de Santander",8.64,-72.734,"Municipio"],["54820","Toledo","Norte de Santander",7.308,-72.482,"Municipio"],["54871","Villa Caro","Norte de Santander",7.914,-72.974,"Municipio"],["54874","Villa del Rosario","Norte de Santander",7.848,-72.47,"Municipio"],["63001","Armenia","Quindío",4.536,-75.681,"Municipio"],["63111","Buenavista","Quindío",4.36,-75.74,"Municipio"],["63130","Calarcá","Quindío",4.521,-75.646,"Municipio"],["63190","Circasia","Quindío",4.618,-75.637,"Municipio"],["63212","Córdoba","Quindío",4.392,-75.688,"Municipio"],["63272","Filandia","Quindío",4.674,-75.658,"Municipio"],["63302","Génova","Quindío",4.207,-75.79,"Municipio"],["63401","La Tebaida","Quindío",4.454,-75.787,"Municipio"],["63470","Montenegro","Quindío",4.565,-75.75,"Municipio"],["63548","Pijao","Quindío",4.335,-75.703,"Municipio"],["63594","Quimbaya","Quindío",4.624,-75.765,"Municipio"],["63690","Salento","Quindío",4.637,-75.571,"Municipio"],["66001","Pereira","Risaralda",4.805,-75.72,"Municipio"],["66045","Apía","Risaralda",5.107,-75.942,"Municipio"],["66075","Balboa","Risaralda",4.949,-75.959,"Municipio"],["66088","Belén de Umbría","Risaralda",5.201,-75.868,"Municipio"],["66170","Dosquebradas","Risaralda",4.833,-75.675,"Municipio"],["66318","Guática","Risaralda",5.315,-75.799,"Municipio"],["66383","La Celia","Risaralda",5.003,-76.003,"Municipio"],["66400","La Virginia","Risaralda",4.897,-75.88,"Municipio"],["66440","Marsella","Risaralda",4.936,-75.739,"Municipio"],["66456","Mistrató","Risaralda",5.297,-75.883,"Municipio"],["66572","Pueblo Rico","Risaralda",5.222,-76.031,"Municipio"],["66594","Quinchía","Risaralda",5.34,-75.73,"Municipio"],["66682","Santa Rosa de Cabal","Risaralda",4.876,-75.623,"Municipio"],["66687","Santuario","Risaralda",5.075,-75.965,"Municipio"],["68001","Bucaramanga","Santander",7.116,-73.133,"Municipio"],["68013","Aguada","Santander",6.162,-73.523,"Municipio"],["68020","Albania","Santander",5.759,-73.913,"Municipio"],["68051","Aratoca","Santander",6.694,-73.018,"Municipio"],["68077","Barbosa","Santander",5.933,-73.616,"Municipio"],["68079","Barichara","Santander",6.634,-73.223,"Municipio"],["68081","Barrancabermeja","Santander",7.065,-73.849,"Municipio"],["68092","Betulia","Santander",6.9,-73.284,"Municipio"],["68101","Bolívar","Santander",5.989,-73.771,"Municipio"],["68121","Cabrera","Santander",6.592,-73.246,"Municipio"],["68132","California","Santander",7.348,-72.946,"Municipio"],["68147","Capitanejo","Santander",6.527,-72.695,"Municipio"],["68152","Carcasí","Santander",6.629,-72.627,"Municipio"],["68160","Cepitá","Santander",6.754,-72.974,"Municipio"],["68162","Cerrito","Santander",6.84,-72.695,"Municipio"],["68167","Charalá","Santander",6.284,-73.147,"Municipio"],["68169","Charta","Santander",7.281,-72.969,"Municipio"],["68176","Chima","Santander",6.344,-73.374,"Municipio"],["68179","Chipatá","Santander",6.063,-73.637,"Municipio"],["68190","Cimitarra","Santander",6.321,-73.953,"Municipio"],["68207","Concepción","Santander",6.769,-72.695,"Municipio"],["68209","Confines","Santander",6.357,-73.241,"Municipio"],["68211","Contratación","Santander",6.291,-73.474,"Municipio"],["68217","Coromoro","Santander",6.295,-73.041,"Municipio"],["68229","Curití","Santander",6.605,-73.069,"Municipio"],["68235","El Carmen de Chucurí","Santander",6.7,-73.511,"Municipio"],["68245","El Guacamayo","Santander",6.245,-73.497,"Municipio"],["68250","El Peñón","Santander",6.055,-73.816,"Municipio"],["68255","El Playón","Santander",7.471,-73.203,"Municipio"],["68264","Encino","Santander",6.137,-73.099,"Municipio"],["68266","Enciso","Santander",6.668,-72.7,"Municipio"],["68271","Florián","Santander",5.805,-73.971,"Municipio"],["68276","Floridablanca","Santander",7.072,-73.099,"Municipio"],["68296","Galán","Santander",6.638,-73.288,"Municipio"],["68298","Gámbita","Santander",5.946,-73.344,"Municipio"],["68307","Girón","Santander",7.07,-73.167,"Municipio"],["68318","Guaca","Santander",6.877,-72.856,"Municipio"],["68320","Guadalupe","Santander",6.246,-73.419,"Municipio"],["68322","Guapotá","Santander",6.309,-73.321,"Municipio"],["68324","Guavatá","Santander",5.954,-73.701,"Municipio"],["68327","Güepsa","Santander",6.025,-73.575,"Municipio"],["68344","Hato","Santander",6.544,-73.308,"Municipio"],["68368","Jesús María","Santander",5.876,-73.783,"Municipio"],["68370","Jordán","Santander",6.733,-73.096,"Municipio"],["68377","La Belleza","Santander",5.859,-73.965,"Municipio"],["68385","Landázuri","Santander",6.219,-73.811,"Municipio"],["68397","La Paz","Santander",6.179,-73.59,"Municipio"],["68406","Lebrija","Santander",7.113,-73.22,"Municipio"],["68418","Los Santos","Santander",6.755,-73.103,"Municipio"],["68425","Macaravita","Santander",6.507,-72.593,"Municipio"],["68432","Málaga","Santander",6.703,-72.732,"Municipio"],["68444","Matanza","Santander",7.323,-73.016,"Municipio"],["68464","Mogotes","Santander",6.475,-72.97,"Municipio"],["68468","Molagavita","Santander",6.674,-72.809,"Municipio"],["68498","Ocamonte","Santander",6.34,-73.123,"Municipio"],["68500","Oiba","Santander",6.265,-73.3,"Municipio"],["68502","Onzaga","Santander",6.344,-72.817,"Municipio"],["68522","Palmar","Santander",6.538,-73.291,"Municipio"],["68524","Palmas del Socorro","Santander",6.406,-73.288,"Municipio"],["68533","Páramo","Santander",6.417,-73.17,"Municipio"],["68547","Piedecuesta","Santander",6.997,-73.055,"Municipio"],["68549","Pinchote","Santander",6.532,-73.174,"Municipio"],["68572","Puente Nacional","Santander",5.878,-73.678,"Municipio"],["68573","Puerto Parra","Santander",6.651,-74.056,"Municipio"],["68575","Puerto Wilches","Santander",7.344,-73.9,"Municipio"],["68615","Rionegro","Santander",7.265,-73.15,"Municipio"],["68655","Sabana de Torres","Santander",7.392,-73.499,"Municipio"],["68669","San Andrés","Santander",6.812,-72.849,"Municipio"],["68673","San Benito","Santander",6.127,-73.509,"Municipio"],["68679","San Gil","Santander",6.552,-73.135,"Municipio"],["68682","San Joaquín","Santander",6.428,-72.868,"Municipio"],["68684","San José de Miranda","Santander",6.659,-72.734,"Municipio"],["68686","San Miguel","Santander",6.575,-72.644,"Municipio"],["68689","San Vicente de Chucurí","Santander",6.88,-73.411,"Municipio"],["68705","Santa Bárbara","Santander",6.991,-72.907,"Municipio"],["68720","Santa Helena del Opón","Santander",6.34,-73.617,"Municipio"],["68745","Simacota","Santander",6.443,-73.337,"Municipio"],["68755","Socorro","Santander",6.464,-73.261,"Municipio"],["68770","Suaita","Santander",6.101,-73.442,"Municipio"],["68773","Sucre","Santander",5.919,-73.791,"Municipio"],["68780","Suratá","Santander",7.367,-72.984,"Municipio"],["68820","Tona","Santander",7.201,-72.967,"Municipio"],["68855","Valle de San José","Santander",6.448,-73.144,"Municipio"],["68861","Vélez","Santander",6.009,-73.672,"Municipio"],["68867","Vetas","Santander",7.31,-72.871,"Municipio"],["68872","Villanueva","Santander",6.67,-73.174,"Municipio"],["68895","Zapatoca","Santander",6.814,-73.268,"Municipio"],["70001","Sincelejo","Sucre",9.302,-75.395,"Municipio"],["70110","Buenavista","Sucre",9.32,-74.973,"Municipio"],["70124","Caimito","Sucre",8.789,-75.117,"Municipio"],["70204","Colosó","Sucre",9.494,-75.353,"Municipio"],["70215","Corozal","Sucre",9.319,-75.293,"Municipio"],["70221","Coveñas","Sucre",9.403,-75.68,"Municipio"],["70230","Chalán","Sucre",9.545,-75.313,"Municipio"],["70233","El Roble","Sucre",9.101,-75.198,"Municipio"],["70235","Galeras","Sucre",9.16,-75.05,"Municipio"],["70265","Guaranda","Sucre",8.469,-74.538,"Municipio"],["70400","La Unión","Sucre",8.854,-75.276,"Municipio"],["70418","Los Palmitos","Sucre",9.38,-75.269,"Municipio"],["70429","Majagual","Sucre",8.541,-74.628,"Municipio"],["70473","Morroa","Sucre",9.331,-75.306,"Municipio"],["70508","Ovejas","Sucre",9.527,-75.229,"Municipio"],["70523","Palmito","Sucre",9.333,-75.541,"Municipio"],["70670","Sampués","Sucre",9.183,-75.38,"Municipio"],["70678","San Benito Abad","Sucre",8.93,-75.031,"Municipio"],["70702","San Juan de Betulia","Sucre",9.273,-75.244,"Municipio"],["70708","San Marcos","Sucre",8.662,-75.134,"Municipio"],["70713","San Onofre","Sucre",9.737,-75.522,"Municipio"],["70717","San Pedro","Sucre",9.396,-75.064,"Municipio"],["70742","San Luis de Sincé","Sucre",9.244,-75.146,"Municipio"],["70771","Sucre","Sucre",8.812,-74.723,"Municipio"],["70820","Santiago de Tolú","Sucre",9.525,-75.581,"Municipio"],["70823","San José de Toluviejo","Sucre",9.452,-75.441,"Municipio"],["73001","Ibagué","Tolima",4.432,-75.194,"Municipio"],["73024","Alpujarra","Tolima",3.392,-74.933,"Municipio"],["73026","Alvarado","Tolima",4.567,-74.953,"Municipio"],["73030","Ambalema","Tolima",4.783,-74.764,"Municipio"],["73043","Anzoátegui","Tolima",4.632,-75.094,"Municipio"],["73055","Armero","Tolima",5.031,-74.884,"Municipio"],["73067","Ataco","Tolima",3.591,-75.383,"Municipio"],["73124","Cajamarca","Tolima",4.439,-75.432,"Municipio"],["73148","Carmen de Apicalá","Tolima",4.152,-74.718,"Municipio"],["73152","Casabianca","Tolima",5.078,-75.121,"Municipio"],["73168","Chaparral","Tolima",3.723,-75.481,"Municipio"],["73200","Coello","Tolima",4.287,-74.898,"Municipio"],["73217","Coyaima","Tolima",3.798,-75.194,"Municipio"],["73226","Cunday","Tolima",4.059,-74.692,"Municipio"],["73236","Dolores","Tolima",3.539,-74.897,"Municipio"],["73268","Espinal","Tolima",4.151,-74.885,"Municipio"],["73270","Falan","Tolima",5.123,-74.953,"Municipio"],["73275","Flandes","Tolima",4.276,-74.819,"Municipio"],["73283","Fresno","Tolima",5.154,-75.036,"Municipio"],["73319","Guamo","Tolima",4.031,-74.968,"Municipio"],["73347","Herveo","Tolima",5.08,-75.177,"Municipio"],["73349","Honda","Tolima",5.212,-74.757,"Municipio"],["73352","Icononzo","Tolima",4.176,-74.532,"Municipio"],["73408","Lérida","Tolima",4.862,-74.911,"Municipio"],["73411","Líbano","Tolima",4.92,-75.062,"Municipio"],["73443","San Sebastián de Mariquita","Tolima",5.2,-74.889,"Municipio"],["73449","Melgar","Tolima",4.204,-74.641,"Municipio"],["73461","Murillo","Tolima",4.874,-75.171,"Municipio"],["73483","Natagaima","Tolima",3.624,-75.093,"Municipio"],["73504","Ortega","Tolima",3.935,-75.223,"Municipio"],["73520","Palocabildo","Tolima",5.121,-75.022,"Municipio"],["73547","Piedras","Tolima",4.544,-74.878,"Municipio"],["73555","Planadas","Tolima",3.198,-75.644,"Municipio"],["73563","Prado","Tolima",3.751,-74.927,"Municipio"],["73585","Purificación","Tolima",3.857,-74.936,"Municipio"],["73616","Rioblanco","Tolima",3.53,-75.644,"Municipio"],["73622","Roncesvalles","Tolima",4.012,-75.606,"Municipio"],["73624","Rovira","Tolima",4.239,-75.241,"Municipio"],["73671","Saldaña","Tolima",3.93,-75.017,"Municipio"],["73675","San Antonio","Tolima",3.914,-75.48,"Municipio"],["73678","San Luis","Tolima",4.134,-75.096,"Municipio"],["73686","Santa Isabel","Tolima",4.714,-75.098,"Municipio"],["73770","Suárez","Tolima",4.049,-74.832,"Municipio"],["73854","Valle de San Juan","Tolima",4.197,-75.116,"Municipio"],["73861","Venadillo","Tolima",4.718,-74.929,"Municipio"],["73870","Villahermosa","Tolima",5.03,-75.118,"Municipio"],["73873","Villarrica","Tolima",3.937,-74.6,"Municipio"],["76001","Santiago de Cali","Valle del Cauca",3.414,-76.521,"Municipio"],["76020","Alcalá","Valle del Cauca",4.675,-75.78,"Municipio"],["76036","Andalucía","Valle del Cauca",4.172,-76.168,"Municipio"],["76041","Ansermanuevo","Valle del Cauca",4.795,-75.992,"Municipio"],["76054","Argelia","Valle del Cauca",4.727,-76.12,"Municipio"],["76100","Bolívar","Valle del Cauca",4.338,-76.184,"Municipio"],["76109","Buenaventura","Valle del Cauca",3.876,-77.011,"Municipio"],["76111","Guadalajara de Buga","Valle del Cauca",3.901,-76.299,"Municipio"],["76113","Bugalagrande","Valle del Cauca",4.208,-76.157,"Municipio"],["76122","Caicedonia","Valle del Cauca",4.335,-75.831,"Municipio"],["76126","Calima","Valle del Cauca",3.934,-76.484,"Municipio"],["76130","Candelaria","Valle del Cauca",3.408,-76.347,"Municipio"],["76147","Cartago","Valle del Cauca",4.742,-75.924,"Municipio"],["76233","Dagua","Valle del Cauca",3.657,-76.689,"Municipio"],["76243","El Águila","Valle del Cauca",4.906,-76.043,"Municipio"],["76246","El Cairo","Valle del Cauca",4.761,-76.222,"Municipio"],["76248","El Cerrito","Valle del Cauca",3.684,-76.312,"Municipio"],["76250","El Dovio","Valle del Cauca",4.51,-76.237,"Municipio"],["76275","Florida","Valle del Cauca",3.324,-76.234,"Municipio"],["76306","Ginebra","Valle del Cauca",3.724,-76.268,"Municipio"],["76318","Guacarí","Valle del Cauca",3.762,-76.331,"Municipio"],["76364","Jamundí","Valle del Cauca",3.259,-76.538,"Municipio"],["76377","La Cumbre","Valle del Cauca",3.649,-76.568,"Municipio"],["76400","La Unión","Valle del Cauca",4.534,-76.1,"Municipio"],["76403","La Victoria","Valle del Cauca",4.524,-76.037,"Municipio"],["76497","Obando","Valle del Cauca",4.576,-75.975,"Municipio"],["76520","Palmira","Valle del Cauca",3.532,-76.299,"Municipio"],["76563","Pradera","Valle del Cauca",3.42,-76.242,"Municipio"],["76606","Restrepo","Valle del Cauca",3.821,-76.523,"Municipio"],["76616","Riofrío","Valle del Cauca",4.157,-76.288,"Municipio"],["76622","Roldanillo","Valle del Cauca",4.414,-76.152,"Municipio"],["76670","San Pedro","Valle del Cauca",3.995,-76.229,"Municipio"],["76736","Sevilla","Valle del Cauca",4.271,-75.932,"Municipio"],["76823","Toro","Valle del Cauca",4.608,-76.077,"Municipio"],["76828","Trujillo","Valle del Cauca",4.212,-76.319,"Municipio"],["76834","Tuluá","Valle del Cauca",4.085,-76.198,"Municipio"],["76845","Ulloa","Valle del Cauca",4.704,-75.738,"Municipio"],["76863","Versalles","Valle del Cauca",4.575,-76.199,"Municipio"],["76869","Vijes","Valle del Cauca",3.699,-76.442,"Municipio"],["76890","Yotoco","Valle del Cauca",3.861,-76.383,"Municipio"],["76892","Yumbo","Valle del Cauca",3.54,-76.5,"Municipio"],["76895","Zarzal","Valle del Cauca",4.393,-76.071,"Municipio"],["81001","Arauca","Arauca",7.073,-70.747,"Municipio"],["81065","Arauquita","Arauca",7.027,-71.427,"Municipio"],["81220","Cravo Norte","Arauca",6.304,-70.204,"Municipio"],["81300","Fortul","Arauca",6.797,-71.769,"Municipio"],["81591","Puerto Rondón","Arauca",6.281,-71.103,"Municipio"],["81736","Saravena","Arauca",6.954,-71.873,"Municipio"],["81794","Tame","Arauca",6.453,-71.754,"Municipio"],["85001","Yopal","Casanare",5.327,-72.396,"Municipio"],["85010","Aguazul","Casanare",5.173,-72.547,"Municipio"],["85015","Chámeza","Casanare",5.215,-72.87,"Municipio"],["85125","Hato Corozal","Casanare",6.154,-71.764,"Municipio"],["85136","La Salina","Casanare",6.128,-72.335,"Municipio"],["85139","Maní","Casanare",4.817,-72.281,"Municipio"],["85162","Monterrey","Casanare",4.877,-72.894,"Municipio"],["85225","Nunchía","Casanare",5.636,-72.195,"Municipio"],["85230","Orocué","Casanare",4.79,-71.339,"Municipio"],["85250","Paz de Ariporo","Casanare",5.88,-71.89,"Municipio"],["85263","Pore","Casanare",5.728,-71.993,"Municipio"],["85279","Recetor","Casanare",5.229,-72.761,"Municipio"],["85300","Sabanalarga","Casanare",4.855,-73.039,"Municipio"],["85315","Sácama","Casanare",6.097,-72.25,"Municipio"],["85325","San Luis de Palenque","Casanare",5.422,-71.732,"Municipio"],["85400","Támara","Casanare",5.83,-72.162,"Municipio"],["85410","Tauramena","Casanare",5.019,-72.747,"Municipio"],["85430","Trinidad","Casanare",5.412,-71.663,"Municipio"],["85440","Villanueva","Casanare",4.61,-72.928,"Municipio"],["86001","Mocoa","Putumayo",1.151,-76.654,"Municipio"],["86219","Colón","Putumayo",1.19,-76.973,"Municipio"],["86320","Orito","Putumayo",0.664,-76.873,"Municipio"],["86568","Puerto Asís","Putumayo",0.506,-76.497,"Municipio"],["86569","Puerto Caicedo","Putumayo",0.688,-76.606,"Municipio"],["86571","Puerto Guzmán","Putumayo",0.963,-76.408,"Municipio"],["86573","Puerto Leguízamo","Putumayo",-0.192,-74.782,"Municipio"],["86749","Sibundoy","Putumayo",1.2,-76.918,"Municipio"],["86755","San Francisco","Putumayo",1.174,-76.879,"Municipio"],["86757","San Miguel","Putumayo",0.343,-76.912,"Municipio"],["86760","Santiago","Putumayo",1.147,-77.003,"Municipio"],["86865","Valle del Guamuez","Putumayo",0.424,-76.907,"Municipio"],["86885","Villagarzón","Putumayo",1.029,-76.617,"Municipio"],["88001","San Andrés","Archipiélago de San Andrés, Providencia y Santa Catalina",12.578,-81.707,"Isla"],["88564","Providencia","Archipiélago de San Andrés, Providencia y Santa Catalina",13.373,-81.368,"Municipio"],["91001","Leticia","Amazonas",-4.199,-69.942,"Municipio"],["91263","El Encanto","Amazonas",-1.748,-73.207,"Área no municipalizada"],["91405","La Chorrera","Amazonas",-1.443,-72.792,"Área no municipalizada"],["91407","La Pedrera","Amazonas",-1.32,-69.585,"Área no municipalizada"],["91430","La Victoria","Amazonas",0.055,-71.223,"Área no municipalizada"],["91460","Mirití - Paraná","Amazonas",-0.889,-70.989,"Área no municipalizada"],["91530","Puerto Alegría","Amazonas",-1.006,-74.014,"Área no municipalizada"],["91536","Puerto Arica","Amazonas",-2.147,-71.752,"Área no municipalizada"],["91540","Puerto Nariño","Amazonas",-3.78,-70.365,"Municipio"],["91669","Puerto Santander","Amazonas",-0.621,-72.384,"Área no municipalizada"],["91798","Tarapacá","Amazonas",-2.89,-69.742,"Área no municipalizada"],["94001","Inírida","Guainía",3.867,-67.919,"Municipio"],["94343","Barrancominas","Guainía",3.494,-69.814,"Municipio"],["94883","San Felipe","Guainía",1.912,-67.068,"Área no municipalizada"],["94884","Puerto Colombia","Guainía",2.726,-67.567,"Área no municipalizada"],["94885","La Guadalupe","Guainía",1.632,-66.964,"Área no municipalizada"],["94886","Cacahual","Guainía",3.526,-67.413,"Área no municipalizada"],["94887","Pana Pana","Guainía",1.866,-69.01,"Área no municipalizada"],["94888","Morichal","Guainía",2.265,-69.919,"Área no municipalizada"],["95001","San José del Guaviare","Guaviare",2.566,-72.639,"Municipio"],["95015","Calamar","Guaviare",1.961,-72.655,"Municipio"],["95025","El Retorno","Guaviare",2.33,-72.627,"Municipio"],["95200","Miraflores","Guaviare",1.338,-71.95,"Municipio"],["97001","Mitú","Vaupés",1.253,-70.233,"Municipio"],["97161","Carurú","Vaupés",1.016,-71.302,"Municipio"],["97511","Pacoa","Vaupés",0.021,-71.004,"Área no municipalizada"],["97666","Taraira","Vaupés",-0.565,-69.635,"Municipio"],["97777","Papunahua","Vaupés",1.908,-70.761,"Área no municipalizada"],["97889","Yavaraté","Vaupés",0.609,-69.203,"Área no municipalizada"],["99001","Puerto Carreño","Vichada",6.187,-67.487,"Municipio"],["99524","La Primavera","Vichada",5.486,-70.411,"Municipio"],["99624","Santa Rosalía","Vichada",5.136,-70.859,"Municipio"],["99773","Cumaribo","Vichada",4.446,-69.796,"Municipio"]];
+const MUNI={};MUNIS.forEach(m=>MUNI[m[0]]=m);
+const COORDS={soacha:[4.58,-74.22],floridablanca:[7.06,-73.09],giron:[7.07,-73.17],piedecuesta:[6.99,-73.05],bogota:[4.71,-74.07],medellin:[6.24,-75.58],cali:[3.45,-76.53],barranquilla:[10.97,-74.8],bucaramanga:[7.12,-73.12],cartagena:[10.39,-75.48],santamarta:[11.24,-74.2],pereira:[4.81,-75.69],manizales:[5.07,-75.52],armenia:[4.53,-75.68],ibague:[4.44,-75.23],villavicencio:[4.14,-73.63],tunja:[5.54,-73.36],pasto:[1.21,-77.28],cucuta:[7.89,-72.5]};
+// Contorno simplificado de Colombia [lon, lat]
+const OUTLINE=[[-71.98,12.44],[-71.67,12.46],[-71.1,11.85],[-72.25,11.15],[-72.5,10.5],[-72.9,9.85],[-73.0,9.2],[-72.65,8.6],[-72.4,8.0],[-72.45,7.4],[-71.9,7.0],[-70.7,7.05],[-70.0,6.95],[-69.4,6.1],[-67.85,6.3],[-67.45,6.2],[-67.65,5.3],[-67.8,4.5],[-67.3,3.4],[-67.85,2.8],[-67.2,2.3],[-66.9,1.25],[-68.15,1.7],[-69.4,1.75],[-69.85,1.1],[-69.3,0.65],[-70.05,0.6],[-70.05,-0.2],[-69.6,-0.55],[-69.4,-1.2],[-69.95,-4.22],[-70.6,-3.8],[-71.8,-2.2],[-72.9,-2.45],[-73.65,-1.25],[-74.8,-0.2],[-75.3,-0.1],[-75.8,0.05],[-76.4,0.4],[-77.4,0.82],[-78.0,1.2],[-78.85,1.45],[-78.6,2.4],[-77.8,2.6],[-77.5,3.4],[-77.3,4.0],[-77.4,5.5],[-77.5,6.6],[-77.9,7.2],[-77.35,8.65],[-76.85,8.6],[-76.2,9.4],[-75.6,10.4],[-74.8,11.0],[-74.2,11.25],[-73.2,11.3],[-72.2,11.9]];
+const LEFT=new Set(['soacha','giron','medellin','cali','cartagena','pasto','barranquilla','pereira','manizales','armenia']);
+const MAJOR=new Set(['soacha','bogota','medellin','cali','barranquilla','cartagena','bucaramanga','cucuta','pasto','villavicencio','santamarta','tunja']);
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const T=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const WD=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MO=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MOL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const long=d=>WD[d.getDay()]+' '+d.getDate()+' de '+MOL[d.getMonth()];
+const h12=t=>{const [h,m]=t.split(':').map(Number);return (h%12||12)+(m?':'+pad(m):'')+(h<12?' a. m.':' p. m.')};
+const hfmt=h=>(h||[]).map(x=>{const [a,b]=x.split('-');return h12(a)+' a '+h12(b)}).join(', ');
+const toMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const dot=s=>/\.$/.test(s)?s:s+'.';
+const list=a=>a.length>1?a.slice(0,-1).join(', ')+' y '+a[a.length-1]:a.join('');
+const PLACE={};
+const ruleByDane=code=>CITIES.find(c=>c.dane===code);
+const placeId=code=>{const r=ruleByDane(code);return r?r.id:code};
+function byId(id){const c=CITIES.find(x=>x.id===id);if(c)return c;if(PLACE[id])return PLACE[id];const m=MUNI[id];if(!m)return null;
+ return PLACE[id]={id,dane:id,name:m[1],dept:m[2],lat:m[3],lon:m[4],type:'unknown',confirmedUntil:'9999-12-31',notes:'No tenemos registrada una medida de pico y placa para carros particulares en '+m[1]+'. Confirme con la alcaldía o la secretaría de tránsito.'}}
+const deptOf=c=>c.dane&&MUNI[c.dane]?MUNI[c.dane][2]:(c.dept||'Otros');
+const short=c=>c.name.split(' y ')[0].replace(/, D\.C\.$/,'');
+const weeksBetween=(a,b)=>Math.round((b-a)/(7*864e5));
+const store={get(k,d){try{const v=localStorage.getItem('pyp-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pyp-'+k,JSON.stringify(v))}catch(e){}}};
+
+function digitOf(p){const m=String(p).toUpperCase().replace(/[^A-Z0-9]/g,'');if(!m)return null;const last=m.slice(-1);if(/\d/.test(last))return {d:+last,moto:false};const nums=m.match(/\d/g);return nums?{d:+nums[nums.length-1],moto:true}:null}
+function rule(c,date,local){
+ const k=key(date),wd=date.getDay();
+ if(c.special&&k>=c.special.from&&k<=c.special.to)return {state:'special',reason:c.special.text};
+ if(c.regional&&REGIONAL.includes(k))return {state:'reg'};
+ if(c.freeDays&&c.freeDays.includes(k))return {state:'free',digits:[],reason:'La alcaldía levantó la medida ese día.'};
+ if(k>c.confirmedUntil)return {state:'unk',reason:'Sin información confirmada después del '+long(parse(c.confirmedUntil))+'.'};
+ if(c.type==='unknown')return {state:'nk',reason:'Sin restricción conocida para carros particulares en este municipio. Confirme con la alcaldía.'};
+ if(c.type==='none')return {state:'free',digits:[],reason:'Sin pico y placa para carros particulares.'};
+ if(HOLIDAYS.includes(k))return {state:'free',digits:[],reason:'Día festivo, no hay restricción.'};
+ const hrs=(!local&&c.hoursOther)?c.hoursOther:c.hours;
+ if(wd===6&&c.saturdayShift){const s=c.saturdayShift;const i=((s.index+weeksBetween(parse(s.anchor),date))%5+5)%5;return {digits:s.pairs[i],hours:s.hours}}
+ if(wd===6&&c.days&&c.days[6]&&c.days[6].length)return {digits:c.days[6],hours:c.satHours||hrs};
+ if(wd===0||wd===6)return {state:'free',digits:[],reason:'Fin de semana, no hay restricción.'};
+ if(c.type==='parity')return {digits:date.getDate()%2?c.oddDigits:c.evenDigits,hours:hrs};
+ if(c.type==='weekday')return {digits:c.days[wd]||[],hours:hrs};
+ if(c.type==='weeklyShift'){const i=((c.index+weeksBetween(parse(c.anchor),addDays(date,-(wd-1)))+wd-1)%5+5)%5;return {digits:c.pairs[i],hours:hrs}}
+ return {state:'unk',reason:'Sin datos.'};
+}
+function check(c,date,digit,local){const r=rule(c,date,local);if(r.state==='reg'){const hrs=[digit%2?'16:00-20:00':'12:00-16:00'];return {state:'reg',hours:hrs,reason:'Pico y placa regional para entrar a '+short(c)+' por los corredores de ingreso: tu placa (terminada en '+digit+') no puede ingresar de '+dot(hfmt(hrs))+' Dentro de la ciudad no hay restricción. Confirme la fecha en la fuente oficial.'}}if(r.state)return r;if(!r.digits.length)return {state:'free',digits:[],reason:'Ese día no hay restricción.'};return r.digits.includes(digit)?{state:'no',digits:r.digits,hours:r.hours}:{state:'free',digits:r.digits,hours:r.hours,reason:'Restringe placas '+list(r.digits)+'.'}}
+const stCls=x=>x.state==='no'?'no':x.state==='free'?'':'unk';
+const stTxt=x=>x.state==='no'?'Pico y placa':x.state==='free'?'Libre':x.state==='special'?'Medida especial':x.state==='reg'?'Regional':x.state==='nk'?'Sin dato':'Por confirmar';
+
+// ---------- Estado ----------
+const cached=store.get('rules',null);
+if(cached&&Array.isArray(cached.cities)&&cached.cities.length&&cached.v===2){CITIES=cached.cities;HOLIDAYS=cached.holidays||HOLIDAYS;REGIONAL=cached.regional||REGIONAL;UPDATED=cached.updated||UPDATED}
+CITIES.forEach(c=>{if(c.lat==null&&COORDS[c.id]){c.lat=COORDS[c.id][0];c.lon=COORDS[c.id][1]}});
+let cityId=store.get('city','bogota');if(!byId(cityId))cityId=CITIES[0].id;
+const oldPlate=store.get('plate','');
+let regId=store.get('reg','bogota');
+let calMonth=new Date(T().getFullYear(),T().getMonth(),1),selDay=key(T());
+let route=store.get('route',['bogota','pereira','cali']);if(!Array.isArray(route)||route.some(id=>!byId(id))||route.length<2)route=[CITIES[0].id,CITIES[Math.min(1,CITIES.length-1)].id];
+$('#t1').value=store.get('t1',key(addDays(T(),1)));$('#t2').value=store.get('t2',key(addDays(T(),4)));
+function normCars(list){const out=[],ok=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'';
+ (Array.isArray(list)?list:[]).forEach(x=>{if(!x||!x.plate)return;const plate=String(x.plate).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7);if(!plate)return;const id=plate.toLowerCase();
+  const city=String(x.city||''),reg0=String(x.reg||'')||(x.local!==false&&city?city:'otro'),reg=byId(reg0)?reg0:'otro';
+  const prev=out.find(c=>c.id===id);
+  if(prev){['soat','rtm'].forEach(k=>{if(!prev[k]&&ok(x[k]))prev[k]=ok(x[k])});if(!prev.alias&&x.alias)prev.alias=String(x.alias).slice(0,24);return}
+  out.push({id,plate,alias:String(x.alias||'').slice(0,24),reg,city:byId(city)?city:(reg!=='otro'?reg:'bogota'),soat:ok(x.soat),rtm:ok(x.rtm)})});
+ return out}
+let cars=normCars(store.get('cars',[]));
+if(!cars.length&&oldPlate&&oldPlate!=='ABC123'&&digitOf(oldPlate))cars=normCars([{plate:oldPlate,reg:regId,city:regId}]);
+store.set('cars',cars);
+let activeId=store.get('active','');if(!cars.some(c=>c.id===activeId))activeId=cars[0]?cars[0].id:'';store.set('active',activeId);
+const act=()=>cars.find(c=>c.id===activeId)||null;
+function applyActive(){const a=act();$('#plate').value=a?a.plate:'';if(a)regId=a.reg}
+applyActive();if(act())cityId=act().city;
+let dbCol=null,mcpNs=null,desk=null;
+const cur=()=>({c:byId(cityId),dg:digitOf($('#plate').value),local:regId===cityId,reg:regId});
+const isLocal=(car,c)=>car.reg?car.reg===c.id:(car.local!==false&&car.city===c.id);
+const DEPTS=[...new Set(MUNIS.map(m=>m[2]))].sort((a,b)=>a.localeCompare(b,'es'));
+const muniOpts=(dp,sel)=>MUNIS.filter(m=>m[2]===dp).sort((a,b)=>a[1].localeCompare(b[1],'es')).map(m=>{const id=placeId(m[0]);return `<option value="${esc(id)}"${id===sel?' selected':''}>${esc(m[1])}${ruleByDane(m[0])?' ●':''}</option>`}).join('');
+const allOpts=sel=>DEPTS.map(d=>`<optgroup label="${esc(d)}">`+muniOpts(d,sel)+'</optgroup>').join('');
+const opts=allOpts;
+const regName=id=>id==='otro'?'otro municipio':(byId(id)?short(byId(id)):id);
+function fillSelects(){
+ const dp=deptOf(byId(cityId));
+ $('#dept').innerHTML=DEPTS.map(d=>`<option${d===dp?' selected':''}>${esc(d)}</option>`).join('');
+ $('#city').innerHTML=muniOpts(dp,cityId);
+}
+const searchList=()=>MUNIS.map(m=>`<option value="${esc(m[1]+' — '+m[2])}"></option>`).join('');
+const fromSearch=v=>{const m=MUNIS.find(x=>(x[1]+' — '+x[2]).toLowerCase()===String(v).trim().toLowerCase());return m?placeId(m[0]):null};
+
+// ---------- Mapa (zoom, arrastre y búsqueda) ----------
+function makeMap(el,mode){
+ el.innerHTML='';
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('role','img');svg.setAttribute('aria-label','Mapa de Colombia');el.appendChild(svg);
+ const ui=document.createElement('div');ui.className='mapui';
+ ui.innerHTML=`<input type="search" list="muniList" placeholder="${mode==='hoy'?'Buscar municipio':'Agregar parada'}" aria-label="Buscar municipio en el mapa" autocomplete="off"><div class="zb"><button type="button" data-z="in" aria-label="Acercar">+</button><button type="button" data-z="out" aria-label="Alejar">−</button><button type="button" data-z="reset" aria-label="Ver todo el país">⤢</button></div>`;
+ el.appendChild(ui);
+ const tip=document.createElement('div');tip.className='maptip';el.appendChild(tip);
+ const B={minLon:-79.3,maxLon:-66.6,minLat:-4.4,maxLat:12.7};
+ let W=0,H=0,s=1,ox=0,oy=0,k=1,tx=0,ty=0,hover=null,pts=[],path='',raf=0;
+ const base=(lat,lon)=>[ox+(lon-B.minLon)*s,oy+(B.maxLat-lat)*s];
+ const scr=(lat,lon)=>{const [x,y]=base(lat,lon);return [x*k+tx,y*k+ty]};
+ const layout=()=>{const w=el.clientWidth,h=el.clientHeight;if(w===W&&h===H&&path)return;
+  const g=path&&k>1&&W?[B.maxLat-((H/2-ty)/k-oy)/s,B.minLon+((W/2-tx)/k-ox)/s]:null;W=w;H=h;const p=12,top=60,bot=40;
+  s=Math.min((W-2*p)/(B.maxLon-B.minLon),(H-top-bot)/(B.maxLat-B.minLat));ox=(W-s*(B.maxLon-B.minLon))/2;oy=top+((H-top-bot)-s*(B.maxLat-B.minLat))/2;
+  path='M'+OUTLINE.map(([lo,la])=>base(la,lo).map(v=>v.toFixed(1)).join(',')).join('L')+'Z';
+  if(g){const [bx,by]=base(g[0],g[1]);tx=W/2-bx*k;ty=H/2-by*k}clampV()};
+ function clampV(){if(k<=1.001){k=1;tx=0;ty=0}else{const x0=ox,x1=ox+s*(B.maxLon-B.minLon),y0=oy,y1=oy+s*(B.maxLat-B.minLat);
+  tx=Math.min(W*.6-x0*k,Math.max(W*.4-x1*k,tx));ty=Math.min(H*.6-y0*k,Math.max(H*.4-y1*k,ty))}svg.style.touchAction=k>1?'none':'pan-y'}
+ function zoomAt(f,cx,cy){const nk=Math.min(40,Math.max(1,k*f));tx=cx-(cx-tx)*nk/k;ty=cy-(cy-ty)*nk/k;k=nk;clampV();sched()}
+ function sched(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw()})}
+ function focus(id,minK){layout();const c=byId(id);if(!c||c.lat==null||!W)return;const [bx,by]=base(c.lat,c.lon);k=Math.max(k,minK||5);tx=W/2-bx*k;ty=(H+10)/2-by*k;clampV();draw()}
+ function draw(){
+  if(!el.clientWidth||!el.clientHeight)return;layout();
+  const m=mapModel(mode),inV=(x,y,pd)=>x>-pd&&y>-pd&&x<W+pd&&y<H+pd;pts=[];
+  let h=`<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${k.toFixed(4)})"><path class="land" d="${path}"/></g>`;
+  if(m.route.length>1){const rp=m.route.map(id=>{const c=byId(id);return c&&c.lat!=null?scr(c.lat,c.lon):null}).filter(Boolean);if(rp.length>1)h+=`<polyline points="${rp.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" opacity=".7"/>`}
+  const labels=[];
+  if(k>=5){const ruleD=new Set(CITIES.map(c=>c.dane).filter(Boolean)),r=k>=9?5:3.5;let n=0;
+   MUNIS.forEach(mu=>{if(ruleD.has(mu[0])||mu[3]==null)return;const [x,y]=scr(mu[3],mu[4]);if(!inV(x,y,8))return;pts.push({id:mu[0],x,y,hit:16,pri:0});h+=`<circle class="mdot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`;n++;
+    if(k>=9)labels.push({id:mu[0],x,y,r,t:mu[1],pri:1,m:true})})}
+  const places=CITIES.slice();[m.sel,regId,...m.route].forEach(id=>{const c=id&&id!=='otro'&&byId(id);if(c&&!places.includes(c))places.push(c)});
+  const marks=[];
+  places.forEach(c=>{if(c.lat==null)return;const [x,y]=scr(c.lat,c.lon);if(!inV(x,y,30))return;
+   const st=m.state[c.id],inR=m.route.includes(c.id),sel=c.id===m.sel,isRule=CITIES.includes(c);
+   if(!isRule&&!sel&&!inR&&c.id!==regId)return;
+   const r=sel?12:inR?11:k<2?7:9;pts.push({id:c.id,x,y,hit:24,pri:1});
+   marks.push({c,x,y,r,sel,inR,st});
+   labels.push({id:c.id,x,y,r,t:short(c),pri:sel||inR||c.id===hover?9:MAJOR.has(c.id)?3:2,force:sel||inR||c.id===hover});
+  });
+  marks.sort((a,b)=>(a.sel||a.inR)-(b.sel||b.inR)).forEach(({c,x,y,r,sel,inR,st})=>{
+   const fill=st==='no'?'var(--stop)':st==='unk'?'var(--amb)':st==='free'?'var(--go)':'var(--mut)';
+   if(sel)h+=`<circle class="ring" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r+5}"/>`;
+   h+=`<circle class="mk" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}"/>`;
+   if(inR)h+=`<text class="num" x="${x.toFixed(1)}" y="${(y+4.3).toFixed(1)}" text-anchor="middle">${m.route.indexOf(c.id)+1}</text>`;
+  });
+  if(hover){const p=pts.find(q=>q.id===hover);if(p&&!labels.some(l=>l.id===hover)){const mu=MUNI[hover];if(mu)labels.push({id:hover,x:p.x,y:p.y,r:5,t:mu[1],pri:9,force:true,m:true})}else labels.forEach(l=>{if(l.id===hover){l.force=true;l.pri=9}})}
+  const boxes=[[0,0,W,58],[W-60,0,W,196],[0,H-48,W,H]],ov=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+  labels.sort((a,b)=>b.pri-a.pri);let lc=0;
+  labels.forEach(l=>{if(!l.force&&(k<1.8||(l.m&&lc>70)))return;const w=l.t.length*(l.force?8.2:7)+4,hh=16;
+   const opts=[[l.x+l.r+5,l.y-hh/2,'start'],[l.x-l.r-5-w,l.y-hh/2,'end'],[l.x-w/2,l.y-l.r-hh-3,'middle'],[l.x-w/2,l.y+l.r+3,'middle']];
+   for(const [bx,by,an] of opts){const bb=[bx,by,bx+w,by+hh];if(!l.force&&(boxes.some(b=>ov(b,bb))||bx<0||bx+w>W))continue;
+    boxes.push(bb);lc++;const txx=an==='start'?bx:an==='end'?bx+w:bx+w/2;h+=`<text class="${l.force?'s':''}${l.m?' m':''}" x="${txx.toFixed(1)}" y="${(by+12).toFixed(1)}" text-anchor="${an}">${esc(l.t)}</text>`;break}});
+  svg.innerHTML=h;
+  let t=m.tip;if(hover){const c=byId(hover);if(c)t=c.name+(m.state[c.id]?': '+({no:'pico y placa',free:'libre',unk:'por confirmar'}[m.state[c.id]]||''):c.type==='unknown'?': sin restricción conocida':'')+'. Toca para '+(mode==='hoy'?'consultar.':'agregar.')}
+  else if(k===1)t+=' Toca + para acercar.';
+  tip.textContent=t;
+ }
+ const nearest=(x,y)=>pts.map(p=>({p,d:Math.hypot(p.x-x,p.y-y)})).filter(o=>o.d<=o.p.hit).sort((a,b)=>(a.d-a.p.pri*6)-(b.d-b.p.pri*6));
+ function tap(x,y){const c=nearest(x,y);
+  if(!c.length){if(k<5)zoomAt(2.2,x,y);return}
+  const direct=c.filter(o=>o.d<=(o.p.pri?14:9)),top=direct.length?direct:c,same=top.filter(o=>o.p.pri===top[0].p.pri);
+  if(same.length>1&&k<12){const dd=Math.hypot(same[0].p.x-same[1].p.x,same[0].p.y-same[1].p.y);if(dd<18){const f=Math.min(10,Math.max(2,64/Math.max(dd,1)));zoomAt(f,(same[0].p.x+same[1].p.x)/2,(same[0].p.y+same[1].p.y)/2);return}}
+  hover=null;pickCity(placeId(top[0].p.id),mode)}
+ const ptrs=new Map();let start=null,moved=0,pinch=null;
+ const rel=e=>{const r=svg.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+ svg.addEventListener('pointerdown',e=>{if(e.button>0)return;try{svg.setPointerCapture(e.pointerId)}catch(_){};ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===1){start={x:e.clientX,y:e.clientY,tx,ty};moved=0;pinch=null}
+  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const r=svg.getBoundingClientRect();pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,k,cx:(a.x+b.x)/2-r.left,cy:(a.y+b.y)/2-r.top,tx,ty};moved=99}});
+ svg.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId)){if(e.pointerType==='mouse'){const [x,y]=rel(e),c=nearest(x,y),id=c.length?c[0].p.id:null;if(id!==hover){hover=id;svg.style.cursor=id?'pointer':'grab';sched()}}return}
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&ptrs.size>=2){const [a,b]=[...ptrs.values()],r=svg.getBoundingClientRect(),cx=(a.x+b.x)/2-r.left,cy=(a.y+b.y)/2-r.top;
+   const nk=Math.min(40,Math.max(1,pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));tx=cx-(pinch.cx-pinch.tx)/pinch.k*nk;ty=cy-(pinch.cy-pinch.ty)/pinch.k*nk;k=nk;clampV();sched();return}
+  if(start){const dx=e.clientX-start.x,dy=e.clientY-start.y;moved=Math.max(moved,Math.hypot(dx,dy));if(moved>6&&k>1){tx=start.tx+dx;ty=start.ty+dy;clampV();svg.style.cursor='grabbing';sched()}}});
+ const end=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
+  if(!ptrs.size){if(start&&moved<=6&&e.type==='pointerup'){const [x,y]=rel(e);tap(x,y)}start=null;pinch=null;svg.style.cursor=hover?'pointer':'grab'}
+  else if(ptrs.size===1){pinch=null;const [a]=[...ptrs.values()];start={x:a.x,y:a.y,tx,ty};moved=99}};
+ svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+ svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&hover&&!ptrs.size){hover=null;sched()}});
+ svg.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=rel(e);zoomAt(Math.exp(-e.deltaY*(e.deltaMode?0.05:0.0018)),x,y)},{passive:false});
+ ui.querySelector('.zb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;layout();if(b.dataset.z==='reset'){k=1;tx=0;ty=0;clampV();draw();return}
+  let cx=W/2,cy=(H+20)/2;const fc=mode==='hoy'?byId(cityId):byId(route[route.length-1]);if(fc&&fc.lat!=null&&b.dataset.z==='in'){const [x,y]=scr(fc.lat,fc.lon);if(x>0&&y>0&&x<W&&y<H){const nk=Math.min(40,k*1.8);tx=cx-(x-tx)/k*nk;ty=cy-(y-ty)/k*nk;k=nk;clampV();sched();return}}
+  zoomAt(b.dataset.z==='in'?1.8:1/1.8,cx,cy)});
+ const q=ui.querySelector('input');q.addEventListener('change',()=>{const id=fromSearch(q.value);if(!id)return;q.value='';q.blur();pickCity(id,mode);focus(id,mode==='hoy'?5:Math.max(k,1))});
+ const ro=new ResizeObserver(()=>sched());ro.observe(el);
+ draw.focus=focus;
+ return draw;
+}
+function mapModel(mode){
+ const state={};let tip='';
+ if(mode==='hoy'){const {c,dg}=cur();if(dg)CITIES.concat(CITIES.includes(c)?[]:[c]).forEach(x=>{const st=check(x,T(),dg.d,x.id===regId).state;state[x.id]=st==='free'||st==='no'?st:'unk'});
+  tip=dg?`Placa ${dg.d} hoy: verde libre, rojo pico y placa, gris sin dato.`:'Registra tu vehículo en Parámetros para colorear el mapa.';
+  return {state,route:[],sel:cityId,tip}}
+ const t=tripData();if(t)t.cities.forEach(c=>{state[c.id]=t.worst[c.id]});
+ tip=t?'Ruta: '+route.map(id=>short(byId(id))).join(' → ')+'. Toca una ciudad para agregarla.':'Registra tu vehículo en Parámetros.';
+ return {state,route,sel:null,tip};
+}
+function pickCity(id,mode){
+ if(mode==='hoy'){cityId=id;fillSelects();renderHoy()}
+ else{if(route[route.length-1]!==id){route.push(id);renderRoute();renderTrip()}}
+}
+
+// ---------- Hoy ----------
+let heroKey='';
+function windowsInfo(hours,m){const w=hours.map(x=>x.split('-').map(toMin));const inW=w.find(([a,b])=>m>=a&&m<b);if(inW)return {mode:'in',end:inW[1]};const nx=w.find(([a])=>a>m);if(nx)return {mode:'before',start:nx[0],end:nx[1]};return {mode:'after'}}
+const cdFmt=sec=>{sec=Math.max(0,sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?h+' h ':'')+pad(m)+' min '+pad(s)+' s'};
+function renderHero(){
+ const {c,dg,local}=cur(),el=$('#hero');if(!c)return;
+ if(!dg){if(heroKey==='none')return;heroKey='none';el.className='hero unk';el.innerHTML='<div class="big">Registra tu vehículo</div><div class="sub">En Parámetros agrega la placa, la ciudad de matrícula y las fechas del SOAT y la técnico-mecánica.</div><div class="bar"><button type="button" class="btn" style="background:#fff;color:#111" data-go="param">Ir a Parámetros</button></div>';return}
+ const now=new Date(),m=now.getHours()*60+now.getMinutes(),r=check(c,T(),dg.d,local),tm=check(c,addDays(T(),1),dg.d,local);
+ let cls='',big='Hoy puedes circular',sub=r.reason||'',cd='',target=null,light=2;
+ if(r.state==='no'){const w=windowsInfo(r.hours,m);
+  if(w.mode==='in'){cls='no';big='Hoy tienes pico y placa';sub='No puedes circular ahora. Horario: '+dot(hfmt(r.hours));cd='Termina en';target=w.end;light=0}
+  else if(w.mode==='before'){cls='no';big='Hoy tienes pico y placa';sub=dot('Puedes circular hasta las '+h12(pad(Math.floor(w.start/60))+':'+pad(w.start%60)))+' Horario: '+dot(hfmt(r.hours));cd='Empieza en';target=w.start;light=1}
+  else{big='Ya puedes circular';sub='La restricción de hoy ya terminó. Horario: '+dot(hfmt(r.hours))}}
+ else if(r.state==='reg'){cls='unk';big='Hoy hay pico y placa regional';light=1}
+ else if(r.state==='nk'){cls='unk';big='Sin restricción conocida';light=1}
+ else if(r.state!=='free'){cls='unk';big='Hoy: por confirmar';light=1}
+ const k=cls+big+sub+cd+tm.state;
+ if(k!==heroKey){heroKey=k;
+  el.className='hero '+cls;
+  el.innerHTML=`<div class="light" aria-hidden="true"><span class="${light===0?'on':''}"></span><span class="${light===1?'on':''}"></span><span class="${light===2?'on':''}"></span></div><div class="big" style="padding-right:44px">${esc(big)}</div><div class="sub">${esc(short(c))} · placa terminada en ${dg.d}. ${esc(sub)}</div>${cd?`<div class="cd"><span>${cd}</span><b id="cdv"></b></div>`:''}<div class="tm"><b>Mañana:</b> ${esc(tm.state==='no'?'pico y placa, '+hfmt(tm.hours):tm.state==='free'?'puedes circular':tm.state==='reg'?'pico y placa regional para entrar, '+hfmt(tm.hours):'por confirmar')}</div>${dg.moto?'<div class="tm">Parece una placa de moto. Esta app solo cubre carros.</div>':''}`}
+ if(target!=null){const v=document.getElementById('cdv');if(v)v.textContent=cdFmt(target*60-(m*60+now.getSeconds()))}
+}
+function renderCal(){
+ const {c,dg,local}=cur();const y=calMonth.getFullYear(),mo=calMonth.getMonth();
+ $('#calTitle').textContent=MOL[mo]+' '+y+' · '+short(c);
+ let h=['lun','mar','mié','jue','vie','sáb','dom'].map(d=>`<div class="h">${d}</div>`).join('');
+ const first=new Date(y,mo,1),lead=(first.getDay()+6)%7,days=new Date(y,mo+1,0).getDate(),tk=key(T());
+ for(let i=0;i<lead;i++)h+='<div></div>';
+ for(let d=1;d<=days;d++){const dt=new Date(y,mo,d),k=key(dt);const x=dg?check(c,dt,dg.d,local):{state:'unk'};
+  const t=x.state==='reg'?'Regional':x.state==='no'?hfmt(x.hours).replace(/ a\. m\.| p\. m\./g,'').replace(/, /g,' · '):x.state==='free'?'Libre':x.state==='nk'?'—':'?';
+  h+=`<button type="button" class="${stCls(x)}${k<tk?' off':''}${k===tk?' today':''}" data-k="${k}" aria-pressed="${k===selDay}" aria-label="${esc(long(dt)+': '+stTxt(x))}"><span class="n">${d}</span><span class="t">${esc(t)}</span></button>`}
+ $('#cal').innerHTML=h;renderDetail();
+}
+function renderDetail(){
+ const {c,dg,local}=cur(),dt=parse(selDay),el=$('#detail');if(!dg){el.className='detail unk';el.textContent='Registra tu vehículo en Parámetros para ver el detalle.';return}
+ const x=check(c,dt,dg.d,local);el.className='detail '+stCls(x);
+ el.innerHTML=`<b>${esc(long(dt))}</b><div>${x.state==='no'?'Tienes pico y placa: '+esc(dot(hfmt(x.hours)))+' Restringe placas '+esc(list(x.digits))+'.':x.state==='free'?'Puedes circular. '+esc(x.reason||''):esc(x.reason||'Por confirmar.')}</div>`;
+}
+function renderHoy(){
+ const {c}=cur();store.set('city',cityId);store.set('plate',$('#plate').value);store.set('reg',regId);
+ const a=act(),mp=$('#mplate');mp.classList.toggle('empty',!a);mp.classList.toggle('multi',cars.length>1);
+ $('#plateShow').textContent=a?plateTxt(a.plate):'Sin placa';$('#pcity').textContent=a?'Matrícula: '+regName(regId):'Toca para registrar';
+ const vs=$('#vehSel');vs.hidden=cars.length<2;if(cars.length>1)vs.innerHTML=cars.map(x=>`<option value="${esc(x.id)}"${x.id===activeId?' selected':''}>${esc(plateTxt(x.plate)+(x.alias?' · '+x.alias:''))}</option>`).join('');
+ $('#consName').textContent=short(c);$('#consDept').textContent=deptOf(c);
+ const rn=regName(regId);$('#regNote').textContent=!a?'':regId===cityId?'Tu placa es de '+short(c)+'.':c.type==='none'||c.type==='unknown'?'':c.hoursOther?'Tu placa es de '+rn+': en '+short(c)+' aplica el horario para placas de otros municipios.':'Tu placa es de '+rn+': en '+short(c)+' aplica la misma regla que a las placas locales.';
+ $('#cityNotes').innerHTML=(c.notes?`<div class="alert">${esc(c.notes)}</div>`:'')+(c.src?`<p class="note"><a href="${esc(c.src)}" target="_blank" rel="noopener">Fuente de ${esc(short(c))}</a></p>`:'');
+ heroKey='';renderHero();renderCal();drawHoy&&drawHoy();renderTrip();
+}
+
+// ---------- Viaje ----------
+function tripData(){const dg=digitOf($('#plate').value);let a=$('#t1').value?parse($('#t1').value):null,b=$('#t2').value?parse($('#t2').value):a;if(!a||!dg)return null;if(b<a)[a,b]=[b,a];
+ const n=Math.min(31,Math.round((b-a)/864e5)+1),cities=[...new Set(route)].map(byId).filter(Boolean),worst={},rows=[],blocked=[];
+ for(let i=0;i<n;i++){const d=addDays(a,i),cells=cities.map(c=>{const x=check(c,d,dg.d,c.id===regId);const w=worst[c.id];
+  worst[c.id]=x.state==='no'?'no':(w==='no'?'no':(x.state!=='free'?'unk':(w||'free')));if(x.state==='no')blocked.push({c,d,x});return x});rows.push({d,cells})}
+ return {a,b,dg,n,cities,worst,rows,blocked}}
+function renderRoute(){
+ $('#route').innerHTML=route.map((id,i)=>{const lab=i===0?'Origen':i===route.length-1?'Destino':'Parada '+i;
+  return `<div class="stop"><span class="dot" aria-hidden="true">${i+1}</span><div><label for="r${i}" style="font-size:14px">${lab}</label><select id="r${i}" data-i="${i}">${opts(id)}</select></div>${route.length>2?`<button type="button" class="btn ghost sm" data-del="${i}" aria-label="Quitar ${lab}">Quitar</button>`:'<span></span>'}</div>`}).join('');
+}
+function renderTrip(){
+ store.set('route',route);store.set('t1',$('#t1').value);store.set('t2',$('#t2').value);
+ const t=tripData(),hero=$('#tripHero'),tb=$('#tripTable');$('#tripPlate').textContent=$('#plate').value?plateTxt($('#plate').value):'sin vehículo';
+ if(!t){hero.className='hero unk';hero.innerHTML='<div class="big">Falta tu vehículo</div><div class="sub">Regístralo en Parámetros.</div>';tb.innerHTML='';drawViaje&&drawViaje();renderAlerts();return}
+ const unk=Object.values(t.worst).includes('unk');
+ hero.className='hero '+(t.blocked.length?'no':unk?'unk':'');
+ hero.innerHTML=`<div class="big">${t.blocked.length?t.blocked.length+(t.blocked.length>1?' días':' día')+' con pico y placa':'Ruta sin pico y placa'}</div><div class="sub">Placa terminada en ${t.dg.d}, del ${esc(long(t.a))} al ${esc(long(t.b))}.</div>${t.blocked.length?'<div class="tm">'+t.blocked.map(b=>esc(short(b.c)+', '+WD[b.d.getDay()]+' '+b.d.getDate()+': '+hfmt(b.x.hours))).join('<br>')+'</div>':''}${unk?'<div class="tm">Algunos días están por confirmar o tienen medida especial.</div>':''}`;
+ tb.innerHTML='<table class="tt"><thead><tr><th>Día</th>'+t.cities.map(c=>`<th>${esc(short(c))}</th>`).join('')+'</tr></thead><tbody>'+t.rows.map(r=>`<tr><td style="white-space:nowrap"><b>${WD[r.d.getDay()].slice(0,3)} ${r.d.getDate()} ${MO[r.d.getMonth()]}</b></td>`+r.cells.map((x,i)=>`<td data-l="${esc(short(t.cities[i]))}" class="${x.state==='no'?'no':x.state==='free'?'ok':'unk'}">${esc(x.state==='no'?hfmt(x.hours):stTxt(x))}</td>`).join('')+'</tr>').join('')+'</tbody></table>'+(t.n===31?'<p class="note">Mostramos máximo 31 días.</p>':'');
+ drawViaje&&drawViaje();renderAlerts();
+}
+
+// ---------- Garaje y avisos ----------
+const plateTxt=p=>{const c=String(p).toUpperCase().replace(/[^A-Z0-9]/g,'');return (c.slice(0,3)+' '+c.slice(3)).trim()};
+// ---------- SOAT y técnico-mecánica ----------
+const DOCS=[['soat','SOAT'],['rtm','Técnico-mecánica']];
+const fmtD=k=>{const d=parse(k);return d.getDate()+' '+MO[d.getMonth()]+' '+d.getFullYear()};
+function docStatus(k){if(!k||!/^\d{4}-\d{2}-\d{2}$/.test(k))return {cls:'soon',txt:'Sin fecha',days:null};const days=Math.round((parse(k)-T())/864e5);
+ if(days<0)return {cls:'bad',txt:'Vencido hace '+(-days)+(days===-1?' día':' días'),days};
+ if(days===0)return {cls:'bad',txt:'Vence hoy',days};
+ if(days<=30)return {cls:'soon',txt:'Vence en '+days+(days===1?' día':' días'),days};
+ return {cls:'',txt:'Vigente',days}}
+function renderDocs(){renderGcal();
+ const el=$('#docs'),clean=$('#plate').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(!cars.length){el.innerHTML='<div class="doc soon"><div><b>SOAT y técnico-mecánica</b><div class="note" style="margin:0">Registra tu vehículo y las fechas en Parámetros para recibir avisos.</div></div><button type="button" class="btn sm" data-go="param">Registrar</button></div>';return}
+ const rows=[],seen=new Set();cars.filter(c=>c.plate===clean).concat(cars.filter(c=>c.plate!==clean)).forEach(car=>DOCS.forEach(([k,n])=>{const st=docStatus(car[k]),id=car.plate+k;if(seen.has(id))return;if(car.plate===clean||(car[k]&&st.cls)){seen.add(id);rows.push({car,n,k,st})}}));
+ if(!rows.length){el.innerHTML='';return}
+ el.innerHTML='<div class="docs">'+rows.slice(0,6).map(r=>`<div class="doc ${r.st.cls}"><div><b>${esc(r.n)}</b> <span class="note" style="margin:0">${esc(plateTxt(r.car.plate))}</span><div class="note" style="margin:0">${r.car[r.k]?'Vence el '+esc(fmtD(r.car[r.k])):'Anota la fecha en Parámetros'}</div></div><span class="st">${esc(r.st.txt)}</span></div>`).join('')+'</div>';
+}
+function renderGarage(){
+ const g=$('#garage'),tm=addDays(T(),1);
+ if(!cars.length){g.innerHTML='<div class="card" style="grid-column:1/-1"><b>Aún no tienes vehículos.</b><p style="margin:6px 0 10px">Regístralos en Parámetros con la placa, la ciudad de matrícula y las fechas del SOAT y la técnico-mecánica.</p><button type="button" class="btn sm" data-go="param">Ir a Parámetros</button></div>';return}
+ g.innerHTML=cars.map(car=>{const c=byId(car.city),dg=digitOf(car.plate);if(!c||!dg)return '';const a=check(c,T(),dg.d,isLocal(car,c)),b=check(c,tm,dg.d,isLocal(car,c));
+  return `<div class="card car"><div class="mini">${esc(plateTxt(car.plate))}<small>${esc('Matrícula: '+regName(car.reg))}</small></div>${car.alias?`<b>${esc(car.alias)}</b>`:''}<div class="note" style="margin:0">Circula en: <b>${esc(short(c))}</b></div><div class="pill ${stCls(a)}"><span>Hoy</span><span>${esc(a.state==='no'?hfmt(a.hours):stTxt(a))}</span></div><div class="pill ${stCls(b)}"><span>Mañana</span><span>${esc(b.state==='no'?hfmt(b.hours):stTxt(b))}</span></div>${DOCS.map(([k,n])=>{const st=docStatus(car[k]);return `<div class="pill ${st.cls==='bad'?'no':st.cls==='soon'?'unk':''}"><span>${n}</span><span>${esc(car[k]?st.txt:'Sin fecha')}</span></div>`}).join('')}<div class="bar" style="margin:0"><button type="button" class="btn ghost sm" data-view="${esc(car.id)}">Ver en Hoy</button><button type="button" class="btn ghost sm" data-edit="${esc(car.id)}">Editar</button></div></div>`}).join('');
+}
+const placeName=id=>{const c=id&&id!=='otro'&&byId(id);return c?short(c)+' ('+deptOf(c)+')':'Sin definir'};
+function renderVehicles(){
+ const el=$('#vlist');
+ if(!cars.length){el.innerHTML='<div class="card"><b>Aún no tienes vehículos.</b><p style="margin:6px 0 0">Llena el formulario de abajo para agregar el primero.</p></div>';return}
+ el.innerHTML=cars.map(car=>{const on=car.id===activeId;
+  return `<div class="card veh${on?' act':''}"><div class="vh"><div class="mini">${esc(plateTxt(car.plate))}</div><div>${car.alias?`<b>${esc(car.alias)}</b><br>`:''}${on?'<span class="badge">En uso</span>':''}</div></div><dl><dt>Matrícula</dt><dd>${esc(placeName(car.reg))}</dd><dt>Circula en</dt><dd>${esc(placeName(car.city))}</dd>${DOCS.map(([k,n])=>{const st=docStatus(car[k]);return `<dt>${n}</dt><dd style="color:${st.cls==='bad'?'var(--stop)':st.cls==='soon'&&car[k]?'var(--amb)':'inherit'}">${car[k]?esc(fmtD(car[k])+' · '+st.txt):'Sin fecha'}</dd>`}).join('')}</dl><div class="bar" style="margin:0">${on?'':`<button type="button" class="btn sm" data-use="${esc(car.id)}">Usar este</button>`}<button type="button" class="btn ghost sm" data-edit="${esc(car.id)}">Editar</button><button type="button" class="btn ghost sm" data-rmv="${esc(car.id)}">Eliminar</button></div></div>`}).join('');
+}
+function setActive(id){if(!cars.some(c=>c.id===id))id=cars[0]?cars[0].id:'';activeId=id;store.set('active',id);const a=act();if(a){$('#plate').value=a.plate;regId=a.reg;cityId=a.city}else $('#plate').value='';fillSelects();renderAll()}
+async function putCar(car){const i=cars.findIndex(x=>x.id===car.id);if(i>=0)cars[i]=car;else cars.push(car);store.set('cars',cars);if(car.id===activeId)applyActive();renderVehicles();renderHoy();renderGarage();renderAlerts();renderDocs();if(dbCol){try{await dbCol.doc(car.id).set(car)}catch(e){}}}
+async function rmCar(id){cars=cars.filter(x=>x.id!==id);store.set('cars',cars);if(activeId===id){activeId=cars[0]?cars[0].id:'';store.set('active',activeId);const a=act();$('#plate').value=a?a.plate:'';if(a){regId=a.reg;cityId=a.city}fillSelects()}renderAll();if(dbCol){try{await dbCol.doc(id).delete()}catch(e){}}}
+function alertItems(){
+ const tm=addDays(T(),1),items=[];
+ cars.forEach(car=>{const c=byId(car.city),dg=digitOf(car.plate);if(!c||!dg)return;const x=check(c,tm,dg.d,isLocal(car,c));
+  items.push({cls:x.state==='no'?'':x.state==='free'?'ok':'unk',no:x.state==='no',t:`${plateTxt(car.plate)}${car.alias?' ('+car.alias+')':''} en ${short(c)}: ${x.state==='no'?'pico y placa '+hfmt(x.hours):x.state==='free'?'puede circular':'por confirmar'}`})});
+ const t=tripData();if(t&&t.b>=T()&&t.a<=addDays(T(),7))t.blocked.filter(b=>b.d>=T()).forEach(b=>items.push({cls:'',no:true,t:`Viaje, ${long(b.d)}: ${short(b.c)} con pico y placa ${hfmt(b.x.hours)}`}));
+ cars.forEach(car=>DOCS.forEach(([k,n])=>{if(!car[k])return;const st=docStatus(car[k]);if(st.cls)items.push({cls:st.cls==='bad'?'':'unk',no:st.cls==='bad',t:`${n} de ${plateTxt(car.plate)}: ${st.txt.toLowerCase()} (${fmtD(car[k])})`})}));
+ return items;
+}
+function renderAlerts(){scheduleQueue();
+ const items=alertItems(),no=items.filter(i=>i.no).length,h=$('#alertHero');
+ h.className='hero '+(no?'no':items.length?'':'unk');
+ h.innerHTML=`<div class="big">${no?no+(no>1?' avisos importantes':' aviso importante'):items.length?'Mañana todo libre':'Sin vehículos registrados'}</div><div class="sub">${esc(items.length?'Mañana es '+long(addDays(T(),1))+'.':'Registra tus vehículos en Parámetros o arma un viaje para ver avisos.')}</div>`;
+ $('#alerts').innerHTML=items.map(i=>`<li class="${i.cls}">${esc(i.t)}</li>`).join('');
+}
+// ---------- Parámetros ----------
+let editId=null;
+function setPair(ds,ms,id){const c=byId(id)||byId('bogota');const dp=deptOf(c);$(ds).innerHTML=DEPTS.map(d=>`<option${d===dp?' selected':''}>${esc(d)}</option>`).join('');$(ms).innerHTML=muniOpts(dp,c.id)}
+const capOf=dp=>{const m=MUNIS.find(x=>x[2]===dp&&x[0].endsWith('001'))||MUNIS.find(x=>x[2]===dp);return placeId(m[0])};
+function openForm(car){editId=car?car.id:null;$('#pTitle').textContent=car?'Editar '+plateTxt(car.plate):(cars.length?'Agregar otro vehículo':'Agregar vehículo');$('#pPlate').value=car?car.plate:'';$('#pAlias').value=car?car.alias:'';
+ const reg=car&&car.reg!=='otro'?car.reg:(regId!=='otro'&&byId(regId)?regId:'bogota'),city=car?car.city:reg;
+ setPair('#pRegDept','#pReg',reg);setPair('#pCityDept','#pCity',city);$('#pSame').checked=city===reg;$('#pCityRow').hidden=city===reg;
+ $('#pSoat').value=car?car.soat:'';$('#pRtm').value=car?car.rtm:'';$('#pCancel').hidden=!car;$('#pMsg').textContent=''}
+$('#pRegDept').addEventListener('change',e=>{$('#pReg').innerHTML=muniOpts(e.target.value,capOf(e.target.value))});
+$('#pCityDept').addEventListener('change',e=>{$('#pCity').innerHTML=muniOpts(e.target.value,capOf(e.target.value))});
+$('#pSame').addEventListener('change',e=>{$('#pCityRow').hidden=e.target.checked;if(!e.target.checked)setPair('#pCityDept','#pCity',$('#pReg').value)});
+$('#pPlate').addEventListener('input',e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(v!==e.target.value)e.target.value=v});
+$('#pCancel').addEventListener('click',()=>openForm(null));
+$('#pform').addEventListener('submit',e=>{e.preventDefault();const plate=$('#pPlate').value.toUpperCase().replace(/[^A-Z0-9]/g,''),msg=$('#pMsg');
+ if(plate.length<4||!/\d/.test(plate)){msg.textContent='Escribe una placa válida, por ejemplo ABC123.';$('#pPlate').focus();return}
+ const id=plate.toLowerCase();if(id!==editId&&cars.some(c=>c.id===id)){msg.textContent='Esa placa ya está registrada. Edítala desde la lista.';return}
+ const okd=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'',reg=$('#pReg').value,city=$('#pSame').checked?reg:$('#pCity').value;
+ const car={id,plate,alias:$('#pAlias').value.trim().slice(0,24),reg,city,soat:okd($('#pSoat').value),rtm:okd($('#pRtm').value)};
+ const was=editId,wasActive=!activeId||activeId===was;
+ if(was&&was!==id){cars=cars.filter(x=>x.id!==was);store.set('cars',cars);if(dbCol)dbCol.doc(was).delete().catch(()=>{})}
+ putCar(car);if(wasActive)setActive(id);
+ openForm(null);msg.textContent=(was?'Cambios guardados: ':'Vehículo guardado: ')+plateTxt(plate)+'.'});
+const editCar=id=>{const car=cars.find(x=>x.id===id);if(!car)return;show('param');openForm(car);setTimeout(()=>$('#pform').scrollIntoView({behavior:'smooth',block:'start'}),50)};
+$('#vlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.use){setActive(b.dataset.use);$('#pMsg').textContent=''}
+ if(b.dataset.edit)editCar(b.dataset.edit);
+ if(b.dataset.rmv){if(b.dataset.sure){rmCar(b.dataset.rmv);if(editId===b.dataset.rmv)openForm(null)}else{b.dataset.sure='1';b.textContent='¿Eliminar? Toca otra vez';b.classList.add('warn');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Eliminar';b.classList.remove('warn')}},4000)}}});
+$('#garage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.view){setActive(b.dataset.view);show('hoy');scrollTo({top:0})}
+ if(b.dataset.edit)editCar(b.dataset.edit)});
+$('#vehSel').addEventListener('change',e=>setActive(e.target.value));
+$('#mplate').addEventListener('click',e=>{if(e.target.id!=='vehSel'){show('param');scrollTo({top:0})}});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();show(g.dataset.go);scrollTo({top:0})}});
+
+// ---------- Calendario .ics ----------
+function icsEvents(){
+ const ev=[],seen=new Set(),add=(d,c,x,who)=>{const k=key(d)+c.id+who;if(seen.has(k))return;seen.add(k);const [h,m]=x.hours[0].split('-')[0].split(':').map(Number),[h2,m2]=x.hours[x.hours.length-1].split('-')[1].split(':').map(Number);
+  const ds=key(d).replace(/-/g,'');ev.push(['BEGIN:VEVENT','UID:'+ds+'-'+c.id+'-'+who.replace(/\W/g,'')+'@picoyplaca','DTSTAMP:'+ds+'T000000Z','DTSTART;TZID=America/Bogota:'+ds+'T'+pad(h)+pad(m)+'00','DTEND;TZID=America/Bogota:'+ds+'T'+pad(h2)+pad(m2)+'00','SUMMARY:Pico y placa '+who+' en '+short(c),'DESCRIPTION:Horario: '+hfmt(x.hours)+'. Confirme en la fuente oficial.','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Mañana tiene pico y placa '+who+' en '+short(c),'TRIGGER:-PT'+(h*60+m+240)+'M','END:VALARM','END:VEVENT'].join('\r\n'))};
+ for(let i=0;i<30;i++){const d=addDays(T(),i);cars.forEach(car=>{const c=byId(car.city),dg=digitOf(car.plate);if(!c||!dg)return;const x=check(c,d,dg.d,isLocal(car,c));if(x.state==='no')add(d,c,x,plateTxt(car.plate))})}
+ const t=tripData();if(t)t.blocked.filter(b=>b.d>=T()).forEach(b=>add(b.d,b.c,b.x,'placa '+t.dg.d+' (viaje)'));
+ if(!cars.length){const {c,dg,local}=cur();if(dg)for(let i=0;i<30;i++){const d=addDays(T(),i),x=check(c,d,dg.d,local);if(x.state==='no')add(d,c,x,plateTxt($('#plate').value))}}
+ cars.forEach(car=>DOCS.forEach(([k,n])=>{const v=car[k];if(!v||v<key(T()))return;const ds=v.replace(/-/g,'');ev.push(['BEGIN:VEVENT','UID:'+ds+'-'+k+'-'+car.plate+'@sampao','DTSTAMP:'+ds+'T000000Z','DTSTART;TZID=America/Bogota:'+ds+'T090000','DTEND;TZID=America/Bogota:'+ds+'T093000','SUMMARY:Vence '+n+' de '+plateTxt(car.plate),'DESCRIPTION:Renueva el '+n+' antes de esta fecha.',...[30,15,1].flatMap(d=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:El '+n+' de '+plateTxt(car.plate)+' vence en '+d+(d===1?' día':' días'),'TRIGGER:-P'+d+'D','END:VALARM']),'END:VEVENT'].join('\r\n'))}));
+ return ev;
+}
+$('#ics').addEventListener('click',async()=>{const msg=$('#icsMsg'),ev=icsEvents();
+ if(!ev.length){msg.textContent='No hay días de pico y placa para recordar en los próximos 30 días.';return}
+ const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SAMPAO MOVILIDAD//ES','CALSCALE:GREGORIAN','BEGIN:VTIMEZONE','TZID:America/Bogota','BEGIN:STANDARD','DTSTART:19700101T000000','TZOFFSETFROM:-0500','TZOFFSETTO:-0500','TZNAME:COT','END:STANDARD','END:VTIMEZONE',...ev,'END:VCALENDAR'].join('\r\n');
+ const ok=saveFile('sampao-recordatorios.ics','text/calendar;charset=utf-8',data);
+ msg.textContent=ok?ev.length+' recordatorios listos. Abre el archivo descargado y elige tu calendario para agregarlos.':'No se pudo descargar el archivo.'});
+
+// ---------- Reglas y Google Sheets ----------
+const dname=c=>c.type==='none'?'No aplica':c.type==='parity'?'Fecha impar: '+list(c.oddDigits)+'. Fecha par: '+list(c.evenDigits):c.type==='weeklyShift'?'Rota cada semana':[1,2,3,4,5].map(i=>WD[i].slice(0,3)+' '+(c.days[i]||[]).join('-')).join(' · ')+(c.days[6]&&c.days[6].length?' · sáb '+c.days[6].join('-'):'')+(c.saturdayShift?' · sáb rota':'');
+function renderRules(){
+ $('#upd').textContent=long(parse(UPDATED))+' de '+UPDATED.slice(0,4);
+ $('#rules').innerHTML='<thead><tr><th>Ciudad</th><th>Dígitos restringidos</th><th>Horario</th><th>Confirmado hasta</th><th>Fuente</th></tr></thead><tbody>'+CITIES.map(c=>`<tr><td data-l="Ciudad"><b>${esc(c.name)}</b></td><td data-l="Dígitos">${esc(dname(c))}</td><td data-l="Horario">${c.hours&&c.hours.length?esc(hfmt(c.hours))+(c.hoursOther?'<br><span class="note">Placas de otra ciudad: '+esc(hfmt(c.hoursOther))+'</span>':''):'—'}</td><td data-l="Confirmado hasta" style="white-space:nowrap">${c.type==='none'?'—':esc(c.confirmedUntil)}</td><td data-l="Fuente">${c.src?`<a href="${esc(c.src)}" target="_blank" rel="noopener">Ver</a>`:'—'}</td></tr>`).join('')+'</tbody>';
+}
+const normDate=v=>{const s=String(v||'');let m=s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);m=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+'-'+pad(+m[2])+'-'+pad(+m[1]):''};
+const digs=v=>(String(v||'').match(/\d/g)||[]).map(Number);
+const hrsOf=v=>String(v||'').split(/[;\n]/).map(x=>x.replace(/\s/g,'')).filter(x=>/^\d{1,2}:\d{2}-\d{1,2}:\d{2}$/.test(x)).map(x=>x.split('-').map(t=>{const [h,m]=t.split(':');return pad(+h)+':'+m}).join('-'));
+const num=v=>{const n=parseFloat(String(v||'').replace(',','.'));return isFinite(n)?n:null};
+const rowsOf=res=>{let p=res&&res.payload;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){return null}}if(p&&p.content&&p.content.values)p=p.content;return p&&Array.isArray(p.values)?p.values:null};
+function citiesFromSheet(rows){
+ const h=rows[0].map(x=>String(x).trim().toLowerCase()),out=[];let upd='';
+ rows.slice(1).forEach(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]==null?'':String(r[i]).trim());
+  const id=(o.id||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');if(!id||!o.ciudad)return;
+  const T2={semanal:'weekday',par_impar:'parity',rota_semanal:'weeklyShift',sin_medida:'none'}[(o.tipo||'').toLowerCase()];if(!T2)return;
+  const days={1:digs(o.lunes),2:digs(o.martes),3:digs(o.miercoles||o['miércoles']),4:digs(o.jueves),5:digs(o.viernes),6:digs(o.sabado||o['sábado'])};
+  const dn=String(o.codigo_dane||'').replace(/\D/g,'').padStart(5,'0');const c={id,dane:MUNI[dn]?dn:undefined,dept:(o.departamento||'Otros').slice(0,40),regional:/^s[ií]/i.test(o.regional||''),name:o.ciudad.slice(0,60),type:T2,days,hours:hrsOf(o.horario),confirmedUntil:normDate(o.confirmado_hasta)||'2000-01-01',notes:(o.notas||'').slice(0,400),src:/^https:\/\//.test(o.fuente||'')?o.fuente:''};
+  const la=num(o.lat),lo=num(o.lon);if(la!=null&&lo!=null&&la>-5&&la<14&&lo>-80&&lo<-66){c.lat=la;c.lon=lo}else if(COORDS[id]){c.lat=COORDS[id][0];c.lon=COORDS[id][1]}
+  const oth=hrsOf(o.horario_otra_ciudad);if(oth.length)c.hoursOther=oth;
+  const sh=hrsOf(o.horario_sabado);if(sh.length)c.satHours=sh;
+  const base=normDate(o.semana_base);
+  if(T2==='parity'){c.oddDigits=digs(o.dia_impar);c.evenDigits=digs(o.dia_par)}
+  if(T2==='weeklyShift'){if(!base)return;c.anchor=base;c.index=0;c.pairs=[1,2,3,4,5].map(i=>days[i])}
+  if(/^s[ií]/i.test(o.sabado_rota||'')&&base)c.saturdayShift={anchor:key(addDays(parse(base),5)),index:0,pairs:[1,2,3,4,5].map(i=>days[i]),hours:c.satHours||c.hours};
+  const ef=normDate(o.especial_desde),et=normDate(o.especial_hasta);if(ef&&et)c.special={from:ef,to:et,text:(o.especial_texto||'Medida especial en este periodo.').slice(0,300)};
+  const fd=(String(o.dias_sin_medida||'').match(/\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\/\d{1,2}\/\d{4}/g)||[]).map(normDate).filter(Boolean);if(fd.length)c.freeDays=fd;
+  const u=normDate(o.actualizado);if(u>upd)upd=u;out.push(c)});
+ return {out,upd};
+}
+async function loadRules(fresh){
+ const msg=$('#sheetMsg');msg.textContent='Buscando reglas actualizadas…';
+ try{const {j,src}=await fetchRules();
+  if(!j||!Array.isArray(j.ciudades)||j.ciudades.length<2)throw 0;
+  const {out,upd}=citiesFromSheet(j.ciudades);if(!out.length)throw 0;const fr=Array.isArray(j.festivos)&&j.festivos.length>1?j.festivos:null;
+  CITIES=out;UPDATED=upd||j.actualizado||UPDATED;if(fr){HOLIDAYS=fr.slice(1).map(r=>normDate(r[0])).filter(Boolean);REGIONAL=fr.slice(1).filter(r=>/^s[ií]/i.test(String(r[2]||''))).map(r=>normDate(r[0])).filter(Boolean)}
+  store.set('rules',{v:2,cities:CITIES,holidays:HOLIDAYS,regional:REGIONAL,updated:UPDATED});
+  const at=new Date();
+  msg.textContent=(navigator.onLine===false?'Sin conexión: usando las últimas reglas descargadas':'Reglas al día'+(src==='hoja'?' desde la hoja oficial':''))+' ('+out.length+' ciudades, revisadas el '+long(parse(UPDATED))+'). Comprobado a las '+h12(pad(at.getHours())+':'+pad(at.getMinutes()));
+  if(!byId(cityId))cityId=CITIES[0].id;if(regId!=='otro'&&!byId(regId))regId='otro';fillSelects();route=route.filter(id=>byId(id));if(route.length<2)route=[CITIES[0].id,CITIES[0].id];
+  renderAll();
+ }catch(e){msg.textContent=(navigator.onLine===false?'Sin conexión. ':'No se pudo leer el archivo de reglas. ')+'Usando '+(cached?'las últimas reglas descargadas.':'las reglas incluidas en la app.')}
+}
+
+// ---------- Navegación, tema, eventos ----------
+const VIEWS=['hoy','viaje','avisos','param','reglas'];
+function show(v){if(v==='garaje')v='avisos';if(!VIEWS.includes(v))v='hoy';VIEWS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v)});document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);requestAnimationFrame(()=>{drawHoy&&drawHoy();drawViaje&&drawViaje()})}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.v);scrollTo({top:0})}));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const THEMES=['auto','claro','oscuro'];let theme=store.get('theme','auto');
+function applyTheme(){const r=document.documentElement;if(theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',theme==='claro'?'light':'dark');$('#theme').textContent='Tema: '+theme;$('#theme').setAttribute('aria-label','Tema: '+theme+'. Tocar para cambiar');store.set('theme',theme)}
+$('#theme').addEventListener('click',()=>{theme=THEMES[(THEMES.indexOf(theme)+1)%3];applyTheme()});
+const openSetup=()=>{const d=$('#setup');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#q').focus(),300)};
+$('#whereBtn').addEventListener('click',openSetup);
+$('#city').addEventListener('change',e=>{cityId=e.target.value;renderHoy()});
+$('#dept').addEventListener('change',e=>{const dp=e.target.value,withRule=CITIES.find(x=>deptOf(x)===dp),first=MUNIS.filter(m=>m[2]===dp).sort((a,b)=>a[1].localeCompare(b[1],'es'))[0];cityId=withRule?withRule.id:placeId(first[0]);fillSelects();renderHoy()});
+$('#q').addEventListener('change',e=>{const id=fromSearch(e.target.value);if(id){cityId=id;e.target.value='';fillSelects();renderHoy()}});
+$('#cal').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;selDay=b.dataset.k;document.querySelectorAll('#cal button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderDetail()});
+$('#calPrev').addEventListener('click',()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);renderCal()});
+$('#calNext').addEventListener('click',()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);renderCal()});
+$('#calToday').addEventListener('click',()=>{calMonth=new Date(T().getFullYear(),T().getMonth(),1);selDay=key(T());renderCal()});
+$('#route').addEventListener('change',e=>{if(e.target.dataset.i){route[+e.target.dataset.i]=e.target.value;renderTrip()}});
+$('#route').addEventListener('click',e=>{const b=e.target.closest('button[data-del]');if(b){route.splice(+b.dataset.del,1);renderRoute();renderTrip()}});
+$('#addStop').addEventListener('click',()=>{route.splice(route.length-1,0,route[route.length-1]);renderRoute();renderTrip()});
+$('#swap').addEventListener('click',()=>{route.reverse();renderRoute();renderTrip()});
+['#t1','#t2'].forEach(s=>$(s).addEventListener('change',renderTrip));
+$('#sheetBtn').addEventListener('click',()=>loadRules(true));
+
+let drawHoy=null,drawViaje=null;
+function renderAll(){renderRules();renderRoute();renderHoy();renderGarage();renderAlerts();renderDocs();renderVehicles()}
+if(regId!=='otro'&&!byId(regId))regId='otro';if(!byId(cityId))cityId='bogota';$('#muniList').innerHTML=searchList();fillSelects();applyTheme();openForm(null);
+drawHoy=makeMap($('#mapHoy'),'hoy');drawViaje=makeMap($('#mapViaje'),'viaje');
+renderAll();show(location.hash.slice(1)||'hoy');
+let lastDay=key(T());
+setInterval(()=>{if(key(T())!==lastDay){lastDay=key(T());renderAll()}else renderHero();if(new Date().getSeconds()===0)fireDue()},1000);
+
+// ---------- App instalable (PWA): archivos, avisos, notificaciones, instalación ----------
+var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var isStandalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+var qTimer=null,swReg=null,installEvt=null;
+var QURL=new URL('__avisos',document.baseURI).href,SURL=new URL('__avisos-mostrados',document.baseURI).href;
+function saveFile(name,type,data){try{const b=new Blob([data],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);return true}catch(e){return false}}
+// Enlaces de Google Calendar para SOAT y técnico-mecánica (funcionan bien en Android)
+function renderGcal(){const el=document.getElementById('gcal');if(!el)return;const rows=[];
+ cars.forEach(car=>DOCS.forEach(([k,n])=>{const v=car[k];if(!v||v<key(T()))return;const d=v.replace(/-/g,''),d2=key(addDays(parse(v),1)).replace(/-/g,'');
+  const u='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Vence '+n+' de '+plateTxt(car.plate))+'&dates='+d+'/'+d2+'&details='+encodeURIComponent('Renueva el '+n+' antes de esta fecha. Recordatorio creado con SAMPAO MOVILIDAD.');
+  rows.push(`<a class="btn ghost sm" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(u)}" target="_blank" rel="noopener">${esc(n+' '+plateTxt(car.plate))}</a>`)}));
+ el.innerHTML=rows.length?'<p class="note">O agrega cada vencimiento a Google Calendar con un toque:</p><div class="bar" style="flex-wrap:wrap">'+rows.join('')+'</div>':''}
+// Cola de avisos: la app calcula los próximos 45 días y la deja guardada para que el service worker la use con la app cerrada
+function buildQueue(){const q=[],today=T(),t=store.get('tripSet',0)?tripData():null;
+ for(let i=0;i<45;i++){const day=addDays(today,i),eve=addDays(day,-1),msgs=[];
+  cars.forEach(car=>{const c=byId(car.city),dg=digitOf(car.plate);if(!c||!dg)return;const x=check(c,day,dg.d,isLocal(car,c));if(x.state==='no')msgs.push(plateTxt(car.plate)+' en '+short(c)+' ('+hfmt(x.hours)+')');else if(x.state==='reg')msgs.push(plateTxt(car.plate)+': pico y placa regional para entrar a '+short(c)+' ('+hfmt(x.hours)+')')});
+  if(t)t.blocked.filter(b=>key(b.d)===key(day)).forEach(b=>msgs.push('Viaje: '+short(b.c)+' ('+hfmt(b.x.hours)+')'));
+  if(msgs.length)q.push({id:'pyp-'+key(day),at:new Date(eve.getFullYear(),eve.getMonth(),eve.getDate(),19,0).getTime(),until:new Date(day.getFullYear(),day.getMonth(),day.getDate(),12,0).getTime(),title:'Pico y placa el '+long(day),body:msgs.join('; ').slice(0,280)})}
+ cars.forEach(car=>DOCS.forEach(([k,n])=>{const v=car[k];if(!v)return;[30,15,1,0].forEach(d=>{const f=addDays(parse(v),-d);if(f<addDays(today,-1))return;
+  q.push({id:'doc-'+car.id+'-'+k+'-'+v+'-'+d,at:new Date(f.getFullYear(),f.getMonth(),f.getDate(),8,0).getTime(),until:addDays(f,1).getTime()+(d?8*36e5:0),title:n+' de '+plateTxt(car.plate),body:d?'Vence en '+d+(d===1?' día':' días')+' ('+fmtD(v)+'). Renuévalo a tiempo.':'Vence hoy ('+fmtD(v)+').'})})}));
+ return q.sort((a,b)=>a.at-b.at)}
+function scheduleQueue(){clearTimeout(qTimer);qTimer=setTimeout(saveQueue,400)}
+async function saveQueue(){if(!('caches' in window))return;try{const c=await caches.open('pyp-avisos');await c.put(QURL,new Response(JSON.stringify({gen:Date.now(),q:buildQueue()}),{headers:{'content-type':'application/json'}}));fireDue()}catch(e){}}
+async function fireDue(){if(!('caches' in window)||!('Notification' in window)||Notification.permission!=='granted'||!swReg)return;
+ try{const c=await caches.open('pyp-avisos'),r=await c.match(QURL);if(!r)return;const {q}=await r.json(),s=await c.match(SURL),shown=s?await s.json():[],now=Date.now();
+  const due=q.filter(x=>x.at<=now&&now<x.until&&!shown.includes(x.id));if(!due.length)return;
+  for(const x of due)await swReg.showNotification(x.title,{body:x.body,tag:x.id,icon:'icons/icon-192.png',badge:'icons/favicon-64.png',data:{url:'./#avisos'}});
+  await c.put(SURL,new Response(JSON.stringify(shown.concat(due.map(x=>x.id)).slice(-300))))}catch(e){}}
+// Notificaciones
+async function bgState(){if(!swReg||!('periodicSync' in swReg))return 'no';try{const p=await navigator.permissions.query({name:'periodic-background-sync'});if(p.state!=='granted')return 'denied';const tags=await swReg.periodicSync.getTags();return tags.includes('pyp-avisos')?'on':'off'}catch(e){return 'no'}}
+async function renderNotif(){const info=$('#notifInfo'),msg=$('#notifMsg'),btn=$('#notifBtn'),test=$('#notifTest');
+ if(!('Notification' in window)||!('serviceWorker' in navigator)){btn.hidden=true;test.hidden=true;
+  info.textContent=isIOS&&!isStandalone?'En iPhone las notificaciones solo funcionan con la app agregada a la pantalla de inicio (iOS 16.4 o más reciente). Instálala con los pasos de abajo y vuelve a esta pestaña.':'Este navegador no permite notificaciones. Usa los recordatorios en tu calendario.';msg.textContent='';return}
+ const p=Notification.permission,bg=p==='granted'?await bgState():'no';
+ if(p==='granted'&&bg==='off'){try{await swReg.periodicSync.register('pyp-avisos',{minInterval:4*36e5})}catch(e){}}
+ const bg2=p==='granted'?await bgState():'no';
+ btn.hidden=p==='granted';test.hidden=p!=='granted';
+ info.textContent='Te avisamos la noche anterior (desde las 7:00 p. m.) cuando tu carro tenga pico y placa al día siguiente, y 30, 15 y 1 día antes de que venza el SOAT o la técnico-mecánica.';
+ msg.textContent=p==='denied'?'Las notificaciones están bloqueadas. Actívalas en los ajustes del celular, en esta app o en el navegador.':
+  p!=='granted'?'':
+  bg2==='on'?'Activadas. Con la app cerrada, Android revisa los avisos en segundo plano algunas veces al día; el sistema decide cuándo, así que pueden llegar con retraso. Para alarmas a una hora exacta, agrega también los recordatorios al calendario.':
+  isIOS?'Activadas, pero en iPhone solo llegan cuando abres la app: Apple no deja que una app web revise avisos en segundo plano sin un servidor. Agrega los recordatorios al calendario para que te avisen con la app cerrada.':
+  !isStandalone?'Activadas mientras la app esté abierta. Instálala en la pantalla de inicio para que también pueda revisar los avisos con la app cerrada.':
+  'Activadas cuando abres la app. Este celular no permite revisar avisos en segundo plano; agrega los recordatorios al calendario como respaldo.'}
+$('#notifBtn').addEventListener('click',async()=>{try{await Notification.requestPermission()}catch(e){}if(Notification.permission==='granted'){await saveQueue()}renderNotif()});
+$('#notifTest').addEventListener('click',async()=>{if(swReg)swReg.showNotification('SAMPAO MOVILIDAD',{body:'Así se verán tus avisos de pico y placa y vencimientos.',tag:'prueba',icon:'icons/icon-192.png',badge:'icons/favicon-64.png'}).catch(()=>{})});
+// Instalación
+function renderInstall(){const el=$('#instInfo'),btn=$('#install');
+ if(isStandalone){$('#instCard').hidden=true;btn.hidden=true;return}
+ btn.hidden=!(installEvt||isIOS);btn.textContent='Instalar app';
+ el.innerHTML=isIOS?'<ol style="margin:6px 0 0;padding-left:20px"><li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li><li>Elige <b>Agregar a pantalla de inicio</b> y toca <b>Agregar</b>.</li><li>Abre SAMPAO desde el ícono amarillo nuevo.</li></ol>':
+  installEvt?'<p style="margin:6px 0 0">Toca <b>Instalar app</b> para tener SAMPAO en tu pantalla de inicio, sin barra del navegador y disponible sin internet.</p><div class="bar"><button class="btn" type="button" id="instBtn2">Instalar app</button></div>':
+  '<ol style="margin:6px 0 0;padding-left:20px"><li>Abre esta página en <b>Chrome</b>.</li><li>Toca el menú <b>⋮</b> arriba a la derecha.</li><li>Elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</li></ol>';
+ const b2=document.getElementById('instBtn2');if(b2)b2.addEventListener('click',doInstall)}
+async function doInstall(){if(installEvt){installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;renderInstall()}else{show('avisos');setTimeout(()=>$('#instCard').scrollIntoView({behavior:'smooth',block:'start'}),60)}}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstall()});
+addEventListener('appinstalled',()=>{installEvt=null;isStandalone=true;renderInstall()});
+$('#install').addEventListener('click',doInstall);
+['#t1','#t2','#route'].forEach(s=>$(s).addEventListener('change',()=>store.set('tripSet',1)));['#addStop','#swap'].forEach(s=>$(s).addEventListener('click',()=>store.set('tripSet',1)));
+// Copia de seguridad de vehículos
+$('#bkOut').addEventListener('click',()=>{const ok=saveFile('sampao-vehiculos.json','application/json',JSON.stringify({app:'sampao',v:1,fecha:key(T()),activo:activeId,vehiculos:cars},null,1));$('#bkMsg').textContent=ok?'Copia descargada con '+cars.length+(cars.length===1?' vehículo.':' vehículos.'):'No se pudo descargar.'});
+$('#bkIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text()),list=Array.isArray(j)?j:j.vehiculos;if(!Array.isArray(list)||!list.length)throw 0;
+  const before=cars.length;cars=normCars(cars.concat(list));store.set('cars',cars);setActive(activeId||j.activo||cars[0].id);
+  $('#bkMsg').textContent='Copia cargada: '+(cars.length-before)+' vehículos nuevos, '+cars.length+' en total.'}
+ catch(err){$('#bkMsg').textContent='Ese archivo no es una copia válida de SAMPAO.'}});
+// Service worker y arranque
+renderInstall();
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{swReg=r;renderNotif();saveQueue()}).catch(()=>renderNotif());
+ navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='reglas-nuevas')loadRules(false)});
+}else renderNotif();
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){fireDue();renderNotif()}});
+loadRules(false);
+
+}
+</script>
+</body>
+</html>

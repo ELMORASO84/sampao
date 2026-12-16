@@ -1,0 +1,25 @@
+{
+  "name": "SAMPAO MOVILIDAD",
+  "short_name": "SAMPAO",
+  "description": "Pico y placa de carros particulares en Colombia: hoy, en viaje y avisos de SOAT y técnico-mecánica.",
+  "lang": "es-CO",
+  "id": "./",
+  "start_url": "./#hoy",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f1ea",
+  "theme_color": "#ffd100",
+  "categories": ["travel", "utilities", "navigation"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Hoy", "url": "./#hoy", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Viaje", "url": "./#viaje", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Avisos", "url": "./#avisos", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}
