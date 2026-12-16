@@ -2,23 +2,28 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Edder Mora">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SAMPAO · Calculadora de mezclas</title>
 <meta name="description" content="Calculadora de mezclas para lavar carros y motos: cuánto producto, cuánta agua y dónde usarlo.">
 <meta name="theme-color" content="#0b3a8c">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="icon" href="favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SAMPAO">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:title" content="SAMPAO · Calculadora de mezclas">
 <meta property="og:description" content="Cuánto producto y cuánta agua poner al lavar el carro o la moto.">
 <meta property="og:image" content="https://elmoraso84.github.io/sampao/icon-512.png">
 <meta property="og:url" content="https://elmoraso84.github.io/sampao/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/Barlow-400.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/Barlow-600.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/Barlow-700.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/BarlowCondensed-600.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/BarlowCondensed-700.woff2) format('woff2')}
 /* VOICE everyday tool, very simple, used with wet hands
    IDEA a graduated mixing jug: product at the bottom, water up to the line
    PICTURE the jug drawn large beside the two big numbers
@@ -91,6 +96,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 .rng th{font-weight:600;color:var(--soft);font-size:15px}
 .rng td b{font:700 22px "Barlow Condensed",sans-serif}
 .rng tr.mild td:first-child{color:light-dark(#11793f,#5fe39a);font-weight:700}
+[hidden]{display:none!important}
+.inst ol{margin:8px 0 0;padding-left:22px}
+.inst li{margin:4px 0}
+.bk .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.bk .sbtn{margin:0}
+.credit{text-align:center;color:var(--soft);font-size:15px;margin:0;padding:4px 0 8px}
 @media(prefers-reduced-motion:no-preference){.lay{transition:y .35s ease,height .35s ease}}
 </style>
 </head>
@@ -100,7 +111,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 <p>Calculadora de mezclas para lavar carros y motos: cuánto producto, cuánta agua y dónde usarlo.</p>
 </header>
 <main>
-<section class="box mine">
+<section class="box mine" id="productos">
 <h2>Mis productos</h2>
 <p class="hint">Saca una foto de la etiqueta y yo leo la proporción y el pH. O guarda tus productos para usarlos con un toque.</p>
 <label class="sbtn cp cam" for="photo">📷 Leer etiqueta con la cámara</label>
@@ -159,9 +170,32 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 <input class="link" id="linkTxt" readonly value="https://elmoraso84.github.io/sampao/" aria-label="Enlace de SAMPAO">
 </section>
 
+<section class="box inst" id="instBox" hidden>
+<h2>Instala SAMPAO en tu celular</h2>
+<p class="hint">Queda con su ícono, se abre como una app y funciona sin internet.</p>
+<button type="button" class="sbtn cp" id="instBtn" hidden>📲 Instalar app</button>
+<div id="instIos" hidden>
+<p style="margin:0">En iPhone, ábrela en <b>Safari</b> (no en Chrome) y:</p>
+<ol><li>Toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li><li>Elige <b>“Agregar a pantalla de inicio”</b>.</li><li>Toca <b>“Agregar”</b>.</li></ol>
+</div>
+<p class="hint" id="instOther" hidden style="margin:0">En Chrome: toca el menú ⋮ y elige <b>“Instalar app”</b> o <b>“Agregar a la pantalla principal”</b>.</p>
+</section>
+
+<section class="box bk">
+<h2>Copia de seguridad</h2>
+<p class="hint">Tus productos guardados quedan solo en este celular. Descarga una copia para pasarlos a otro teléfono o no perderlos.</p>
+<div class="row2">
+<button type="button" class="sbtn cp" id="bkOut">⬇️ Descargar copia</button>
+<label class="sbtn cp" for="bkIn">⬆️ Cargar copia</label>
+</div>
+<input type="file" id="bkIn" accept=".json,application/json" hidden>
+<p class="msg" id="bkMsg" aria-live="polite"></p>
+</section>
+
 <section class="box safe">
 <p><b>Importante:</b> esto es una guía general. Sigue siempre la etiqueta del fabricante y prueba primero en una zona pequeña. No uses la mezcla al sol ni sobre superficies calientes, no dejes que se seque, enjuaga bien y usa guantes con productos ácidos o alcalinos fuertes. Nunca mezcles productos entre sí.</p>
 </section>
+<p class="credit">SAMPAO · Desarrollado por <b>Edder Mora</b></p>
 </main>
 <div class="bar" id="bar" aria-hidden="true"><span id="bP"></span><span id="bW"></span></div>
 
@@ -268,7 +302,38 @@ $('ph').addEventListener('input',e=>{const v=parseFloat(e.target.value.replace('
 $('copyLink').addEventListener('click',e=>{const b=e.currentTarget,done=m=>{b.textContent=m;setTimeout(()=>b.textContent='Copiar enlace',1800)};
   try{navigator.clipboard.writeText($('linkTxt').value).then(()=>done('¡Enlace copiado!'),()=>{$('linkTxt').select();done('Mantén presionado el enlace para copiarlo')})}catch(err){$('linkTxt').select();done('Mantén presionado el enlace para copiarlo')}});
 if(navigator.share){const sb=document.createElement('button');sb.type='button';sb.className='sbtn cp';sb.textContent='Compartir por otra app';sb.addEventListener('click',()=>navigator.share({title:'SAMPAO',text:'Calculadora para saber cuánto producto y cuánta agua poner al lavar el carro o la moto',url:$('linkTxt').value}).catch(()=>{}));$('copyLink').after(sb)}
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+{const box=$('instBox'),btn=$('instBtn'),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ let ev=null;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(!standalone){
+  if(ios){box.hidden=false;$('instIos').hidden=false}
+  else{box.hidden=false;$('instOther').hidden=false}
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;btn.hidden=false;$('instOther').hidden=true;box.hidden=false});
+  btn.addEventListener('click',async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch(err){}ev=null;btn.hidden=true});
+  addEventListener('appinstalled',()=>{box.hidden=true});
+ }}
+$('bkOut').addEventListener('click',()=>{
+  const d=new Date(),f=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const b=new Blob([JSON.stringify({app:'sampao',v:1,fecha:f,productos:prods},null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download='sampao-copia-'+f+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  $('bkMsg').textContent=prods.length?'Copia descargada con '+prods.length+(prods.length===1?' producto.':' productos.'):'Copia descargada (todavía no tienes productos guardados).';
+});
+$('bkIn').addEventListener('change',async e=>{
+  const f=e.target.files[0],m=$('bkMsg');e.target.value='';if(!f)return;
+  try{
+    const j=JSON.parse(await f.text());
+    if(!j||j.app!=='sampao'||!Array.isArray(j.productos))throw 0;
+    let n=0;
+    for(const p of j.productos){
+      if(!p||typeof p.name!=='string'||!p.name.trim()||!(+p.r>0))continue;
+      const np={name:p.name.trim().slice(0,60),r:+p.r,r2:+p.r2>0?+p.r2:0,ph:typeof p.ph==='number'&&p.ph>=0&&p.ph<=14?p.ph:null,pc:typeof p.pc==='string'?p.pc:null};
+      const i=prods.findIndex(x=>x.name.toLowerCase()===np.name.toLowerCase());
+      if(i>=0)prods[i]=np;else prods.push(np);n++;
+    }
+    saveProds();renderProds();
+    m.textContent=n===1?'Listo: se cargó 1 producto.':n?'Listo: se cargaron '+n+' productos.':'La copia no tenía productos.';
+  }catch(err){m.textContent='Ese archivo no es una copia de SAMPAO.'}
+});
 function saveProds(){try{localStorage.setItem('sampao_prods',JSON.stringify(prods))}catch(e){}}
 function renderProds(){
   const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
