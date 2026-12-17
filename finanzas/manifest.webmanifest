@@ -1,7 +1,7 @@
 {
   "name": "SAMPAO FINANZAS",
   "short_name": "FINANZAS",
-  "description": "Presupuesto diario predictivo para ingresos variables: cuánto puedes gastar hoy hasta el arriendo, gastos inusuales y si una compra te deja corto.",
+  "description": "Asistente financiera de quincena: ingresos, gastos, pagos obligatorios, gastos hormiga y recomendaciones.",
   "lang": "es-CO",
   "id": "./",
   "start_url": "./",
