@@ -172,6 +172,16 @@ select,input[type=text],input[type=date]{width:100%;font-size:16px;padding:10px 
 .mapui .zb button+button{border-top:1px solid var(--line)}
 .maptip{position:absolute;left:10px;bottom:10px;right:10px;font-size:13px;line-height:1.3;background:var(--card);border-radius:10px;padding:8px 10px;box-shadow:var(--sh);pointer-events:none}
 .alert{border-radius:12px;padding:10px 14px;background:var(--ambS);font-size:15px;margin-top:12px}
+.ac{position:relative}
+.ac input{width:100%;font-size:16px;padding:10px 38px 10px 12px;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink)}
+.ac input:focus{outline:none;border-color:var(--ink)}
+.ac .acx{position:absolute;right:4px;top:4px;width:38px;height:38px;border:0;background:transparent;color:var(--mut);font:700 22px/1 Barlow,sans-serif;cursor:pointer}
+.acl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;max-height:min(320px,50vh);overflow:auto;background:var(--card);border:1.5px solid var(--ink);border-radius:12px;box-shadow:var(--sh);padding:4px;margin:0;list-style:none}
+.acl li{padding:9px 10px;border-radius:9px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.acl li small{color:var(--mut);font-size:14px;white-space:nowrap}
+.acl li[aria-selected=true],.acl li:hover{background:var(--card2);box-shadow:inset 3px 0 0 var(--yel)}
+.acl li.hd{cursor:default;font-weight:700;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.06em;box-shadow:none;background:none}
+.acl .rule{color:var(--go);font-weight:700}
 .route{display:grid;gap:10px}
 .stop{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:end}
 .dot{width:30px;height:30px;border-radius:50%;background:var(--yel);color:#111;border:2px solid #111;display:grid;place-items:center;font-weight:800;margin-bottom:8px}
@@ -293,7 +303,7 @@ td.ok{color:var(--go);font-weight:600}
 <div class="stack">
 <div class="card">
 <h2>Tu viaje</h2>
-<p class="note" style="margin:-6px 0 14px">Usamos tu vehículo activo (<b id="tripPlate"></b>). Busca o toca ciudades en el mapa para agregarlas como paradas.</p>
+<p class="note" style="margin:-6px 0 14px">Usamos tu vehículo activo (<b id="tripPlate"></b>). Escribe el nombre de la ciudad, municipio o departamento en cada parada, o toca el mapa.</p>
 <div class="route" id="route"></div>
 <div class="bar"><button class="btn ghost sm" id="addStop">Agregar parada</button><button class="btn ghost sm" id="swap">Invertir ruta</button></div>
 <div class="row" style="margin-top:14px"><div><label for="t1">Salida</label><input type="date" id="t1"></div><div><label for="t2">Regreso</label><input type="date" id="t2"></div></div>
@@ -696,9 +706,34 @@ function tripData(){const dg=digitOf($('#plate').value);let a=$('#t1').value?par
  for(let i=0;i<n;i++){const d=addDays(a,i),cells=cities.map(c=>{const x=check(c,d,dg.d,c.id===regId);const w=worst[c.id];
   worst[c.id]=x.state==='no'?'no':(w==='no'?'no':(x.state!=='free'?'unk':(w||'free')));if(x.state==='no')blocked.push({c,d,x});return x});rows.push({d,cells})}
  return {a,b,dg,n,cities,worst,rows,blocked}}
+// ---------- Buscador de paradas (Viaje) ----------
+const fold=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9ñ ]+/g,' ').replace(/\s+/g,' ').trim();
+let AC_IDX=null;
+function acIndex(){if(AC_IDX)return AC_IDX;const ruled=new Set(CITIES.map(c=>c.dane).filter(Boolean));
+ AC_IDX=MUNIS.map(m=>({code:m[0],name:m[1],dept:m[2],n:fold(m[1]),d:fold(m[2]),rule:ruled.has(m[0])}));
+ CITIES.forEach(c=>{if(!c.dane||!MUNI[c.dane])AC_IDX.push({id:c.id,name:c.name,dept:deptOf(c),n:fold(c.name),d:fold(deptOf(c)),rule:true})});return AC_IDX}
+const acLabel=id=>{const c=byId(id);if(!c)return '';const dp=deptOf(c);return fold(c.name).startsWith(fold(dp))||fold(dp).startsWith(fold(c.name))?c.name:c.name+', '+dp};
+function acSearch(q){const f=fold(q),idx=acIndex();
+ if(!f)return {items:idx.filter(x=>x.rule).sort((a,b)=>a.name.localeCompare(b.name,'es')),head:'Ciudades con medida registrada'};
+ const toks=f.split(' '),dept=DEPTS.find(d=>fold(d)===f||fold(d).startsWith(f)&&f.length>=4&&!idx.some(x=>x.n.startsWith(f)));
+ if(dept){const df=fold(dept),same=idx.filter(x=>x.n===f&&x.d!==df);return {items:same.concat(idx.filter(x=>x.d===df).sort((a,b)=>(b.rule-a.rule)||a.name.localeCompare(b.name,'es'))),head:'Municipios de '+dept}}
+ const sc=x=>{const hay=x.n+' '+x.d;if(!toks.every(t=>hay.includes(t)))return -1;let s=0;
+  if(x.n===f)s+=100;else if(x.n.startsWith(f))s+=60;else if((' '+x.n).includes(' '+toks[0]))s+=40;else if(x.n.includes(toks[0]))s+=20;
+  if(x.rule)s+=15;return s};
+ const r=idx.map(x=>[sc(x),x]).filter(a=>a[0]>=0).sort((a,b)=>b[0]-a[0]||a[1].name.localeCompare(b[1].name,'es')).slice(0,40).map(a=>a[1]);
+ return {items:r,head:r.length?'':'Sin resultados para “'+q.trim()+'”'}}
+const acHi=(t,q)=>{const f=fold(q).split(' ')[0];if(!f)return esc(t);const i=fold(t).indexOf(f);return i<0||fold(t).length!==t.length?esc(t):esc(t.slice(0,i))+'<b>'+esc(t.slice(i,i+f.length))+'</b>'+esc(t.slice(i+f.length))};
+function acOpen(inp){const i=inp.dataset.ac,ul=$('#acl'+i),q=inp.dataset.typed?inp.value:'',{items,head}=acSearch(q);
+ ul._items=items;ul._sel=items.length&&q?0:-1;
+ ul.innerHTML=(head?`<li class="hd" role="presentation">${esc(head)}</li>`:'')+items.map((x,k)=>`<li role="option" id="acl${i}_${k}" data-k="${k}" aria-selected="${k===ul._sel}"><span>${acHi(x.name,q)}${x.rule?' <span class="rule" title="Con medida registrada">●</span>':''}</span><small>${esc(x.dept)}</small></li>`).join('');
+ ul.hidden=false;inp.setAttribute('aria-expanded','true')}
+function acClose(inp,restore){const i=inp.dataset.ac,ul=$('#acl'+i);if(ul){ul.hidden=true;ul.innerHTML=''}inp.setAttribute('aria-expanded','false');if(restore){inp.value=acLabel(route[+i]);delete inp.dataset.typed}}
+function acPick(inp,x){const i=+inp.dataset.ac;route[i]=x.id||placeId(x.code);store.set('tripSet',1);acClose(inp);renderRoute();renderTrip()}
+function acMove(inp,d){const ul=$('#acl'+inp.dataset.ac);if(ul.hidden||!ul._items.length)return;ul._sel=(ul._sel+d+ul._items.length)%ul._items.length;
+ ul.querySelectorAll('li[role=option]').forEach(li=>li.setAttribute('aria-selected',+li.dataset.k===ul._sel));const a=$('#acl'+inp.dataset.ac+'_'+ul._sel);if(a){a.scrollIntoView({block:'nearest'});inp.setAttribute('aria-activedescendant',a.id)}}
 function renderRoute(){
  $('#route').innerHTML=route.map((id,i)=>{const lab=i===0?'Origen':i===route.length-1?'Destino':'Parada '+i;
-  return `<div class="stop"><span class="dot" aria-hidden="true">${i+1}</span><div><label for="r${i}" style="font-size:14px">${lab}</label><select id="r${i}" data-i="${i}">${opts(id)}</select></div>${route.length>2?`<button type="button" class="btn ghost sm" data-del="${i}" aria-label="Quitar ${lab}">Quitar</button>`:'<span></span>'}</div>`}).join('');
+  return `<div class="stop"><span class="dot" aria-hidden="true">${i+1}</span><div><label for="r${i}" style="font-size:14px">${lab}</label><div class="ac"><input type="text" id="r${i}" data-ac="${i}" value="${esc(acLabel(id))}" placeholder="Escribe ciudad, municipio o departamento" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="acl${i}"><button type="button" class="acx" data-acx="${i}" aria-label="Borrar texto" tabindex="-1">×</button><ul class="acl" id="acl${i}" role="listbox" hidden></ul></div></div>${route.length>2?`<button type="button" class="btn ghost sm" data-del="${i}" aria-label="Quitar ${lab}">Quitar</button>`:'<span></span>'}</div>`}).join('');
 }
 function renderTrip(){
  store.set('route',route);store.set('t1',$('#t1').value);store.set('t2',$('#t2').value);
@@ -869,7 +904,17 @@ $('#cal').addEventListener('click',e=>{const b=e.target.closest('button[data-k]'
 $('#calPrev').addEventListener('click',()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);renderCal()});
 $('#calNext').addEventListener('click',()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);renderCal()});
 $('#calToday').addEventListener('click',()=>{calMonth=new Date(T().getFullYear(),T().getMonth(),1);selDay=key(T());renderCal()});
-$('#route').addEventListener('change',e=>{if(e.target.dataset.i){route[+e.target.dataset.i]=e.target.value;renderTrip()}});
+const R=$('#route');
+R.addEventListener('focusin',e=>{const inp=e.target.closest('input[data-ac]');if(!inp)return;delete inp.dataset.typed;inp.select();acOpen(inp);if(matchMedia('(max-width:700px)').matches)setTimeout(()=>inp.scrollIntoView({behavior:'smooth',block:'start'}),250)});
+R.addEventListener('input',e=>{const inp=e.target.closest('input[data-ac]');if(!inp)return;inp.dataset.typed=1;acOpen(inp)});
+R.addEventListener('focusout',e=>{const inp=e.target.closest('input[data-ac]');if(inp)setTimeout(()=>{if(document.activeElement!==inp)acClose(inp,true)},150)});
+R.addEventListener('keydown',e=>{const inp=e.target.closest('input[data-ac]');if(!inp)return;const ul=$('#acl'+inp.dataset.ac);
+ if(e.key==='ArrowDown'){e.preventDefault();if(ul.hidden)acOpen(inp);else acMove(inp,1)}else if(e.key==='ArrowUp'){e.preventDefault();acMove(inp,-1)}
+ else if(e.key==='Enter'){e.preventDefault();const x=ul._items&&ul._items[Math.max(0,ul._sel)];if(!ul.hidden&&x&&(ul._sel>=0||ul._items.length===1||inp.dataset.typed))acPick(inp,x)}
+ else if(e.key==='Escape'){acClose(inp,true);inp.blur()}});
+['pointerdown','mousedown'].forEach(t=>R.addEventListener(t,e=>{if(e.target.closest('.acl,.acx'))e.preventDefault()}));
+R.addEventListener('click',e=>{const li=e.target.closest('.acl li[role=option]');if(li){const ul=li.parentNode,inp=$('#r'+ul.id.slice(3));acPick(inp,ul._items[+li.dataset.k]);return}
+ const x=e.target.closest('button[data-acx]');if(x){const inp=$('#r'+x.dataset.acx);inp.value='';inp.dataset.typed=1;inp.focus();acOpen(inp)}});
 $('#route').addEventListener('click',e=>{const b=e.target.closest('button[data-del]');if(b){route.splice(+b.dataset.del,1);renderRoute();renderTrip()}});
 $('#addStop').addEventListener('click',()=>{route.splice(route.length-1,0,route[route.length-1]);renderRoute();renderTrip()});
 $('#swap').addEventListener('click',()=>{route.reverse();renderRoute();renderTrip()});
@@ -942,7 +987,7 @@ async function doInstall(){if(installEvt){installEvt.prompt();try{await installE
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstall()});
 addEventListener('appinstalled',()=>{installEvt=null;isStandalone=true;renderInstall()});
 $('#install').addEventListener('click',doInstall);
-['#t1','#t2','#route'].forEach(s=>$(s).addEventListener('change',()=>store.set('tripSet',1)));['#addStop','#swap'].forEach(s=>$(s).addEventListener('click',()=>store.set('tripSet',1)));
+['#t1','#t2'].forEach(s=>$(s).addEventListener('change',()=>store.set('tripSet',1)));['#addStop','#swap'].forEach(s=>$(s).addEventListener('click',()=>store.set('tripSet',1)));
 // Copia de seguridad de vehículos
 $('#bkOut').addEventListener('click',()=>{const ok=saveFile('sampao-vehiculos.json','application/json',JSON.stringify({app:'sampao',v:1,fecha:key(T()),activo:activeId,vehiculos:cars},null,1));$('#bkMsg').textContent=ok?'Copia descargada con '+cars.length+(cars.length===1?' vehículo.':' vehículos.'):'No se pudo descargar.'});
 $('#bkIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
