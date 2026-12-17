@@ -46,7 +46,7 @@ section.v{display:none}section.v.on{display:block}
 .bar.over i{background:var(--stop)}
 .small{font-size:14px;color:var(--mut)}
 .hero .small{color:#cfcfcf}
-.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,45%),1fr));gap:8px}
 .figs div{background:var(--card);border-radius:12px;padding:10px 12px;box-shadow:var(--sh)}
 .figs span{display:block;font-size:13px;color:var(--mut)}
 .figs strong{font:800 20px/1.2 "Barlow Condensed"}
@@ -127,7 +127,7 @@ nav.tabs a.plus span.p{width:48px;height:48px;border-radius:50%;background:var(-
     <div><label for="wD1">Primer pago (día)</label><input id="wD1" type="number" min="1" max="31" value="15"></div>
     <div><label for="wD2">Segundo pago (día)</label><input id="wD2" type="number" min="1" max="31" value="30"></div>
    </div>
-   <label for="wSaldo">¿Cuánto tienes hoy en tu cuenta?</label><input id="wSaldo" class="money" inputmode="numeric" placeholder="$ 0" autocomplete="off">
+   <div class="row"><div><label for="wSaldo">¿Cuánto tienes hoy en tu cuenta?</label><input id="wSaldo" inputmode="numeric" placeholder="$ 0" autocomplete="off"></div><div><label for="wEfe">¿Y en efectivo?</label><input id="wEfe" inputmode="numeric" placeholder="$ 0" autocomplete="off"></div></div>
    <button class="wide" type="submit">Empezar</button>
   </form>
   <button class="alt wide" id="sampleBtn" type="button">Ver un ejemplo primero</button>
@@ -146,6 +146,7 @@ nav.tabs a.plus span.p{width:48px;height:48px;border-radius:50%;background:var(-
  </div>
  <div class="figs" style="margin-bottom:14px">
   <div><span>En tu cuenta</span><strong id="fSaldo"></strong></div>
+  <div><span>En efectivo</span><strong id="fEfe"></strong></div>
   <div><span>Obligatorios por pagar</span><strong id="fPend"></strong></div>
   <div><span>Gastado esta quincena</span><strong id="fGas"></strong></div>
  </div>
@@ -156,10 +157,12 @@ nav.tabs a.plus span.p{width:48px;height:48px;border-radius:50%;background:var(-
 <!-- REGISTRAR -->
 <section class="v" id="v-registrar">
  <div class="card">
-  <div class="seg" role="group" aria-label="Tipo"><button type="button" id="tGas" aria-pressed="true">Gasto</button><button type="button" id="tIng" aria-pressed="false">Ingreso</button></div>
+  <div class="seg" role="group" aria-label="Tipo" style="grid-template-columns:1fr 1fr 1fr"><button type="button" id="tGas" aria-pressed="true">Gasto</button><button type="button" id="tIng" aria-pressed="false">Ingreso</button><button type="button" id="tTra" aria-pressed="false">Retiro</button></div>
   <form id="rForm">
    <label for="rAmt">Valor</label><input id="rAmt" class="money" inputmode="numeric" placeholder="$ 0" autocomplete="off" required>
-   <label id="rCatL">Categoría</label><div class="chips" id="rCats"></div>
+   <label id="rWL">¿De dónde sale?</label><div class="chips" id="rW"><button type="button" class="chip" data-w="cta" aria-pressed="true">Cuenta</button><button type="button" class="chip" data-w="efe" aria-pressed="false">Efectivo</button></div>
+   <p class="small" id="rTraH" hidden style="margin:10px 0 0">Pasa plata de tu cuenta a efectivo (por ejemplo, un retiro en cajero). No cuenta como gasto.</p>
+   <div id="rCatW"><label id="rCatL">Categoría</label><div class="chips" id="rCats"></div></div>
    <label for="rDesc">Detalle (opcional)</label><input id="rDesc" placeholder="Ej: tinto, Rappi, cine" autocomplete="off" list="descs"><datalist id="descs"></datalist>
    <label for="rDate">Fecha</label><input id="rDate" type="date">
    <button class="wide" type="submit" id="rBtn">Guardar gasto</button>
@@ -222,7 +225,8 @@ nav.tabs a.plus span.p{width:48px;height:48px;border-radius:50%;background:var(-
   <form id="cForm">
    <label for="cSal">Salario por quincena</label><input id="cSal" inputmode="numeric" autocomplete="off">
    <div class="row"><div><label for="cD1">Primer pago (día)</label><input id="cD1" type="number" min="1" max="31"></div><div><label for="cD2">Segundo pago (día)</label><input id="cD2" type="number" min="1" max="31"></div></div>
-   <label for="cSaldo">Saldo en tu cuenta hoy (para corregir)</label><input id="cSaldo" inputmode="numeric" autocomplete="off">
+   <div class="row"><div><label for="cSaldo">Con cuánto empezaste en la cuenta</label><input id="cSaldo" inputmode="numeric" autocomplete="off"></div><div><label for="cEfe">Con cuánto empezaste en efectivo</label><input id="cEfe" inputmode="numeric" autocomplete="off"></div></div>
+   <p class="small" style="margin:6px 0 0">Es lo que tenías al empezar a usar la app. Los ingresos y gastos que registres se suman y restan solos.</p>
    <div class="row"><div><label for="cNom">Tu nombre</label><input id="cNom" autocomplete="given-name"></div><div><label for="cDig">Últimos 2 dígitos de tu cédula</label><input id="cDig" inputmode="numeric" maxlength="2" placeholder="Para la renta" autocomplete="off"></div></div>
    <label for="cHor">Un gasto es "hormiga" si cuesta menos de</label><input id="cHor" inputmode="numeric" autocomplete="off">
    <button type="submit" style="margin-top:14px">Guardar</button> <span class="small" id="cMsg" role="status"></span>
@@ -307,7 +311,8 @@ function billState(b,t){const u=unpaid(b,addD(t,400));const due=u[0]||addD(t,400
  return{due,paidNow:mes.length>0&&mes.every(x=>x.paid),mes}}
 function model(){
  const c=C(),t=today(),ts=ds(t),{s,e}=period(t);
- const saldo=c.saldo0+D.movs.reduce((a,x)=>a+(x.t==='ing'?x.m:-x.m),0);
+ const bal=w=>D.movs.reduce((a,x)=>{const xw=x.w||'cta';if(x.t==='tra')return a+(w==='efe'?x.m:-x.m);if(xw!==w)return a;return a+(x.t==='ing'?x.m:-x.m)},0);
+ const cta=c.saldo0+bal('cta'),efe=(c.efe0||0)+bal('efe'),saldo=cta+efe;
  const bs=D.bills.map(b=>({...b,...billState(b,t),avg:billAvg(b)})).sort((a,b)=>a.due-b.due);
  const pendHasta=bs.filter(b=>unpaid(b,e).length).map(b=>({...b,nPend:unpaid(b,e).length}));
  const pendTotal=pendHasta.reduce((a,b)=>a+b.avg*b.nPend,0);
@@ -320,7 +325,7 @@ function model(){
  const hoy=varP.filter(x=>x.f===ts).reduce((a,x)=>a+x.m,0);
  const diario=Math.max(0,(libre+hoy)/dias);
  const salP=D.movs.some(x=>x.t==='ing'&&x.cat==='Salario'&&x.f>=ds(addD(s,-3))&&x.f<ds(e));
- return{c,t,ts,s,e,saldo,bs,pendHasta,pendTotal,dias,libre,gasP,varP,gusP,hoy,diario,salP}}
+ return{c,t,ts,s,e,saldo,cta,efe,bs,pendHasta,pendTotal,dias,libre,gasP,varP,gusP,hoy,diario,salP}}
 
 function hormiga(c,t){const desde=ds(addD(t,-30));const sm=D.movs.filter(x=>x.t==='gas'&&!x.bill&&x.m<c.hor&&x.f>=desde);
  const g={};for(const x of sm){const k=norm(x.d)||norm(x.cat);(g[k]??={n:x.d||x.cat,c:0,m:0}).c++;g[k].m+=x.m}
@@ -360,7 +365,7 @@ function render(){
   $('hSub').textContent=`hasta la quincena del ${dl(M.e)} (${M.dias} ${M.dias===1?'día':'días'}), ya separado lo que debes pagar. Eso es ${fmt(M.diario)} al día.`}
  $('hBarI').style.width=(M.diario>0?Math.min(100,M.hoy/M.diario*100):M.hoy>0?100:0)+'%';$('hBar').classList.toggle('over',M.hoy>M.diario);
  $('hCap').textContent=M.hoy>M.diario?`Hoy llevas ${fmt(M.hoy)}: te pasaste ${fmt(M.hoy-M.diario)} del día.`:`Hoy llevas ${fmt(M.hoy)} de ${fmt(M.diario)}. ${rest>0?'Te quedan '+fmt(rest)+' hoy.':''}`;
- $('fSaldo').textContent=fmt(M.saldo);$('fPend').textContent=fmt(M.pendTotal);$('fGas').textContent=fmt(M.varP.reduce((a,x)=>a+x.m,0));
+ $('fSaldo').textContent=fmt(M.cta);$('fEfe').textContent=fmt(M.efe);$('fPend').textContent=fmt(M.pendTotal);$('fGas').textContent=fmt(M.varP.reduce((a,x)=>a+x.m,0));
  // asistente
  const R_=renta(c,t);const hr=new Date().getHours();const sal_=hr<12?'Buenos días':hr<19?'Buenas tardes':'Buenas noches';
  const rit_=M.varP.reduce((a,x)=>a+x.m,0)/Math.max(1,diff(M.s,t)+1);
@@ -406,7 +411,7 @@ function render(){
  renderMovs();renderAnalisis(M);
  // ajustes
  const sv=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v};
- sv('cSal',c.sal.toLocaleString('es-CO'));sv('cD1',c.d1);sv('cD2',c.d2);sv('cSaldo',Math.round(M.saldo).toLocaleString('es-CO'));sv('cHor',c.hor.toLocaleString('es-CO'));sv('cNom',c.nom||'');sv('cDig',c.dig||'');
+ sv('cSal',c.sal.toLocaleString('es-CO'));sv('cD1',c.d1);sv('cD2',c.d2);sv('cSaldo',Math.round(c.saldo0).toLocaleString('es-CO'));sv('cEfe',Math.round(c.efe0||0).toLocaleString('es-CO'));sv('cHor',c.hor.toLocaleString('es-CO'));sv('cNom',c.nom||'');sv('cDig',c.dig||'');
  renderInstall();
 }
 
@@ -414,7 +419,7 @@ function renderMovs(){
  const q=norm($('search').value);
  const all=[...D.movs].sort((a,b)=>b.f.localeCompare(a.f)||b.ts-a.ts);
  const vis=all.filter(x=>!q||norm(x.d+' '+x.cat).includes(q));const lim=q?300:25;
- $('movs').innerHTML=vis.slice(0,lim).map(x=>`<div class="mov"><div class="nm">${esc(x.d||x.cat)}<span>${dl(pd(x.f))} · ${esc(x.bill?'Obligatorio':x.cat)}</span></div><span class="amt ${x.t==='ing'?'inc':''}">${x.t==='ing'?'+':''}${fmt(x.t==='ing'?x.m:-x.m)}</span><button class="x" data-del="${esc(x.id)}" aria-label="Borrar">✕</button></div>`).join('')||'<p class="empty">Aún no hay movimientos.</p>';
+ $('movs').innerHTML=vis.slice(0,lim).map(x=>`<div class="mov"><div class="nm">${esc(x.d||x.cat)}<span>${dl(pd(x.f))} · ${esc(x.bill?'Obligatorio':x.cat)} · ${x.t==='tra'?'cuenta → efectivo':(x.w==='efe'?'efectivo':'cuenta')}</span></div><span class="amt ${x.t==='ing'?'inc':''}">${x.t==='tra'?fmt(x.m):(x.t==='ing'?'+':'')+fmt(x.t==='ing'?x.m:-x.m)}</span><button class="x" data-del="${esc(x.id)}" aria-label="Borrar">✕</button></div>`).join('')||'<p class="empty">Aún no hay movimientos.</p>';
  $('movCap').textContent=vis.length>lim?`Mostrando los ${lim} más recientes de ${vis.length}. Usa el buscador para ver otros.`:'';
  $('descs').innerHTML=[...new Set(D.movs.map(x=>x.d).filter(Boolean))].slice(0,50).map(d=>`<option value="${esc(d)}">`).join('');
 }
@@ -461,16 +466,19 @@ addEventListener('hashchange',route);
 let tT;function toast(msg,undo){const el=$('toast');el.innerHTML=esc(msg)+(undo?' <button id="tU">Deshacer</button>':'');el.hidden=false;if(undo)$('tU').onclick=()=>{undo();el.hidden=true};clearTimeout(tT);tT=setTimeout(()=>el.hidden=true,5000)}
 
 /* ---------- registrar ---------- */
-let rType='gas',rCat='Mercado';
+let rType='gas',rCat='Mercado',rW='cta';
+function drawW(){document.querySelectorAll('#rW .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===rW))}
 function drawCats(){const list=rType==='gas'?CATS.map(x=>x[0]):ICATS;if(!list.includes(rCat))rCat=list[0];
  $('rCats').innerHTML=list.map(k=>`<button type="button" class="chip" data-cat="${esc(k)}" aria-pressed="${k===rCat}">${esc(k)}</button>`).join('')}
-function setType(t){rType=t;$('tGas').setAttribute('aria-pressed',t==='gas');$('tIng').setAttribute('aria-pressed',t==='ing');$('rBtn').textContent=t==='gas'?'Guardar gasto':'Guardar ingreso';rCat=t==='gas'?'Mercado':'Salario';drawCats()}
-$('tGas').onclick=()=>setType('gas');$('tIng').onclick=()=>setType('ing');
+function setType(t){rType=t;for(const[i,k]of[['tGas','gas'],['tIng','ing'],['tTra','tra']])$(i).setAttribute('aria-pressed',t===k);
+ $('rBtn').textContent=t==='gas'?'Guardar gasto':t==='ing'?'Guardar ingreso':'Guardar retiro';rCat=t==='gas'?'Mercado':'Salario';
+ $('rCatW').hidden=t==='tra';$('rW').hidden=t==='tra';$('rWL').hidden=t==='tra';$('rTraH').hidden=t!=='tra';$('rWL').textContent=t==='ing'?'¿Dónde lo recibiste?':'¿De dónde sale?';drawCats()}
+$('tGas').onclick=()=>setType('gas');$('tIng').onclick=()=>setType('ing');$('tTra').onclick=()=>setType('tra');
 $('rDate').value=ds(today());drawCats();
 $('rForm').addEventListener('submit',e=>{e.preventDefault();const m=num($('rAmt').value);if(!(m>0)){$('rAmt').focus();return}
- const x={id:uid(),t:rType,m,cat:rCat,d:$('rDesc').value.trim(),f:$('rDate').value||ds(today()),ts:Date.now()};
+ const x={id:uid(),t:rType,m,cat:rType==='tra'?'Retiro':rCat,w:rType==='tra'?'cta':rW,d:$('rDesc').value.trim()||(rType==='tra'?'Retiro a efectivo':''),f:$('rDate').value||ds(today()),ts:Date.now()};
  D.movs.push(x);save();$('rAmt').value='';$('rDesc').value='';$('rDate').value=ds(today());render();
- const M=model();toast(rType==='gas'?`Gasto guardado. Te quedan ${fmt(Math.max(0,M.libre))} hasta la quincena.`:'Ingreso guardado.',()=>{D.movs=D.movs.filter(y=>y.id!==x.id);save();render()})});
+ const M=model();toast(rType==='gas'?`Gasto guardado. Te quedan ${fmt(Math.max(0,M.libre))} hasta la quincena.`:rType==='ing'?`Ingreso guardado. Ahora tienes ${fmt(M.saldo)} entre cuenta y efectivo.`:'Retiro guardado.',()=>{D.movs=D.movs.filter(y=>y.id!==x.id);save();render()})});
 $('search').addEventListener('input',renderMovs);
 
 /* ---------- obligatorios ---------- */
@@ -494,6 +502,7 @@ $('payForm').addEventListener('submit',e=>{e.preventDefault();const b=D.bills.fi
 /* ---------- clics generales ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ds_=b.dataset;
  if(ds_.cat){rCat=ds_.cat;drawCats()}
+ if(ds_.w){rW=ds_.w;drawW()}
  if(ds_.go)location.hash=ds_.go;
  if(ds_.pay)openPay(ds_.pay);
  if(ds_.pre){$('bName').value=ds_.pre;$('bDay').value=ds_.day;$('bAmt').focus()}
@@ -509,7 +518,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 
 /* ---------- bienvenida y ejemplo ---------- */
 $('wForm').addEventListener('submit',e=>{e.preventDefault();const sal=num($('wSal').value);if(!(sal>0)){$('wSal').focus();return}
- D.cfg={...DEF,nom:$('wName').value.trim(),sal,d1:parseInt($('wD1').value)||15,d2:parseInt($('wD2').value)||30,saldo0:num($('wSaldo').value)};save();location.hash='pagos';route();render();toast('Listo. Ahora agrega tus pagos obligatorios.')});
+ D.cfg={...DEF,nom:$('wName').value.trim(),sal,d1:parseInt($('wD1').value)||15,d2:parseInt($('wD2').value)||30,saldo0:num($('wSaldo').value),efe0:num($('wEfe').value)};save();location.hash='pagos';route();render();toast('Listo. Ahora agrega tus pagos obligatorios.')});
 $('sampleBtn').onclick=()=>{const t=today(),now=Date.now();const D_=n=>ds(addD(t,n));
  D.cfg={...DEF,sal:1800000,d1:15,d2:30,saldo0:0,hor:20000};
  const bills=[['Arriendo',1100000,'mensual',1],['Luz',95000,'mensual',10],['Agua',120000,'bimestral',12,t.getMonth()],['Internet',85000,'mensual',22],['Celular',55000,'mensual',20],['Tarjeta de crédito',350000,'mensual',5],['Crédito libranza',200000,'quincenal',15,null,30]].map(([n,prom,freq,dia,mes,dia2])=>({id:uid(),n,prom,freq,dia,dia2:dia2||null,mes:mes??null,pagos:{},desde:D_(-40)}));
@@ -523,7 +532,7 @@ $('sampleBtn').onclick=()=>{const t=today(),now=Date.now();const D_=n=>ds(addD(t
 
 /* ---------- ajustes ---------- */
 $('cForm').addEventListener('submit',e=>{e.preventDefault();const M=model();const c={...C(),sal:num($('cSal').value),d1:parseInt($('cD1').value)||15,d2:parseInt($('cD2').value)||30,hor:num($('cHor').value)||20000,nom:$('cNom').value.trim(),dig:$('cDig').value.replace(/\D/g,'').slice(-2)};
- const s=num($('cSaldo').value);if(Math.round(s)!==Math.round(M.saldo))c.saldo0+=s-M.saldo;D.cfg=c;save();render();$('cMsg').textContent='Guardado.'});
+ c.saldo0=num($('cSaldo').value);c.efe0=num($('cEfe').value);D.cfg=c;save();render();$('cMsg').textContent='Guardado.'});
 $('wipeBtn').onclick=()=>{$('wipeAsk').hidden=false;$('wipeBtn').hidden=true};
 $('wipeNo').onclick=()=>{$('wipeAsk').hidden=true;$('wipeBtn').hidden=false};
 $('wipeYes').onclick=()=>{D={cfg:null,movs:[],bills:[]};save();$('wipeNo').click();location.hash='';route();render()};
@@ -532,7 +541,7 @@ $('bkOut').onclick=()=>{const ok=saveFile('finanzas-copia-'+ds(today())+'.json',
 $('bkInB').onclick=()=>$('bkIn').click();
 $('bkIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
  try{const j=JSON.parse(await f.text());const d=j&&j.app==='sampao-finanzas'&&j.datos;if(!d||!Array.isArray(d.movs)||!Array.isArray(d.bills))throw 0;
-  const okM=x=>x&&typeof x.id==='string'&&(x.t==='ing'||x.t==='gas')&&typeof x.m==='number'&&x.m>0&&/^\d{4}-\d\d-\d\d$/.test(x.f);
+  const okM=x=>x&&typeof x.id==='string'&&['ing','gas','tra'].includes(x.t)&&typeof x.m==='number'&&x.m>0&&/^\d{4}-\d\d-\d\d$/.test(x.f);
   const okB=x=>x&&typeof x.id==='string'&&typeof x.n==='string'&&typeof x.prom==='number'&&x.dia>=1&&x.dia<=31;
   const have=new Set(D.movs.map(x=>x.id)),hb=new Set(D.bills.map(x=>x.id));const nm=d.movs.filter(x=>okM(x)&&!have.has(x.id)),nb=d.bills.filter(x=>okB(x)&&!hb.has(x.id)).map(x=>({...x,pagos:x.pagos||{}}));
   D.movs.push(...nm);D.bills.push(...nb);if(!D.cfg&&d.cfg)D.cfg=d.cfg;save();route();render();$('bkMsg').textContent=`Copia cargada: ${nm.length} movimientos y ${nb.length} pagos nuevos.`}
