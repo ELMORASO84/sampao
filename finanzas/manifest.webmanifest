@@ -4,7 +4,7 @@
   "description": "Asistente financiera de quincena: ingresos, gastos, pagos obligatorios, gastos hormiga y recomendaciones.",
   "lang": "es-CO",
   "id": "./",
-  "start_url": "./",
+  "start_url": "./?app=1",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

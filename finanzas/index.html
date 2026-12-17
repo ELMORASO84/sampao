@@ -539,9 +539,10 @@ $('bkIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.f
  catch(err){$('bkMsg').textContent='Ese archivo no es una copia válida de SAMPAO FINANZAS.'}});
 
 /* ---------- instalar ---------- */
-let installEvt=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+let installEvt=null;try{if(/[?&]app=1/.test(location.search))sessionStorage.setItem('fz-app','1')}catch(e){}
+const standalone=()=>{let ok=false;try{ok=sessionStorage.getItem('fz-app')==='1'}catch(e){}return(ok&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true};const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 function renderInstall(){const st=standalone();$('instBtn').hidden=st||!installEvt;
- $('instInfo').innerHTML=st?'Si la abriste desde el ícono de Finanzas, ya está instalada. Si se abrió dentro de otra app de SAMPAO, copia la dirección <b>elmoraso84.github.io/sampao/finanzas/</b>, pégala en <b>Chrome</b> y elige <b>Instalar app</b> en el menú <b>⋮</b>.':isIOS?'En iPhone: abre esta página en <b>Safari</b>, toca <b>Compartir</b> y elige <b>Agregar a pantalla de inicio</b>.':installEvt?'Toca <b>Instalar app</b> arriba para tenerla con ícono propio.':'En Android: abre esta página en <b>Chrome</b>, toca el menú <b>⋮</b> y elige <b>Instalar app</b>.'}
+ $('instInfo').innerHTML=st?'Estás usando la app instalada.':isIOS?'En iPhone: abre esta página en <b>Safari</b>, toca <b>Compartir</b> y elige <b>Agregar a pantalla de inicio</b>.':installEvt?'Toca <b>Instalar app</b> arriba para tenerla con ícono propio.':'En Android: abre <b>elmoraso84.github.io/sampao/finanzas/</b> en <b>Chrome</b>, toca el menú <b>⋮</b> y elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.'}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstall()});
 addEventListener('appinstalled',()=>{installEvt=null;renderInstall()});
 $('instBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;renderInstall()};
