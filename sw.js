@@ -1,6 +1,6 @@
 // SAMPAO · calculadora de mezclas: guarda la app para usarla sin internet.
 // SUBIR VERSION EN CADA PUBLICACIÓN. Solo borra cachés "sampao-v*" (movilidad tiene las suyas).
-const VERSION = 'sampao-v2026-12-16a';
+const VERSION = 'sampao-v2026-12-19a';
 const CORE = ['./', 'index.html', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-64.png',
   'fonts/Barlow-400.woff2', 'fonts/Barlow-600.woff2', 'fonts/Barlow-700.woff2',
