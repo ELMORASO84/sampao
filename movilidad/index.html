@@ -149,6 +149,13 @@ select,input[type=text],input[type=date]{width:100%;font-size:16px;padding:10px 
 .cal .t{font-size:12px;line-height:1.15;font-weight:600}
 .calh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .calh h3{margin-right:auto;text-transform:capitalize}
+.entry{margin-top:14px}
+.entl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:0}
+.entl li{padding:9px 0;border-top:1px solid var(--line)}
+.entl span{display:block;font-size:15px;color:var(--mut)}
+.enth{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.enth div{background:var(--card2);border-radius:12px;padding:10px 14px}
+.enth b{display:block}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:12px}
 .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;background:var(--c)}
 .detail{margin-top:14px;border-radius:14px;padding:14px 16px;background:var(--card2);border-left:6px solid var(--go)}
@@ -312,6 +319,7 @@ td.ok{color:var(--go);font-weight:600}
 </div>
 <div class="card"><div class="mapc" id="mapViaje" style="min-height:480px"></div></div>
 </div>
+<div class="card" id="entryCard" hidden></div>
 <div class="card"><h3 style="margin-bottom:10px">Día por día</h3><div class="scroll" id="tripTable"></div></div>
 </div></section>
 
@@ -389,19 +397,32 @@ let UPDATED = '2026-12-09';
 const RULES_URL = 'reglas.json';
 // Fuente principal: la hoja de Google (debe estar compartida como "cualquiera con el enlace puede ver").
 const SHEET_ID = '1vnRskRiKKBZ5yJl9uEiWjt25AXBafhqeGL_Do2l5C5w';
-async function sheetTab(tab){
+async function sheetTab(tab,need='id'){
  const r=await fetch('https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:json&headers=1&sheet='+encodeURIComponent(tab)+'&t='+Date.now(),{cache:'no-store'});
  if(!r.ok)throw 0;const t=await r.text();const j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
  if(j.status!=='ok'||!j.table)throw 0;const cols=j.table.cols.map(c=>String(c.label||'').trim());
- if(!cols.includes('id'))throw 0;
+ if(!cols.includes(need))throw 0;
  return [cols,...j.table.rows.map(r=>cols.map((_,i)=>{const c=r.c&&r.c[i];return c?(c.f!=null?String(c.f):c.v!=null?String(c.v):''):''}))];
 }
 async function fetchRules(){
- try{const [ciudades,festivos]=await Promise.all([sheetTab('Ciudades'),sheetTab('Festivos').catch(()=>null)]);return {j:{ciudades,festivos},src:'hoja'}}
+ try{const [ciudades,festivos,entradas]=await Promise.all([sheetTab('Ciudades'),sheetTab('Festivos','fecha').catch(()=>null),sheetTab('Entradas','entrada').catch(()=>null)]);
+  return {j:{ciudades,festivos,entradas},src:'hoja'}}
  catch(e){const r=await fetch(RULES_URL+'?t='+Date.now(),{cache:'no-cache'});if(!r.ok)throw 0;return {j:await r.json(),src:'archivo'}}
 }
-let REGIONAL = ['2027-01-11','2027-03-22'];
-let HOLIDAYS = ['2026-12-08','2026-12-25','2027-01-01','2027-01-11','2027-03-22','2027-03-25','2027-03-26','2027-05-01','2027-05-17'];
+// Días anunciados de pico y placa regional de Bogotá (columna regional_bogota = si) y días descartados (= no).
+let REGIONAL = ['2026-12-27','2027-01-11'], REGIONAL_NO = [];
+// Entradas a Bogotá donde se controla el pico y placa regional (respaldo; fuente: pestaña Entradas de la hoja).
+let ENTRADAS = [
+ {id:'norte',name:'Autopista Norte',from:'el peaje Andes',to:'el Portal Norte',aplica:true},
+ {id:'sur',name:'Autopista Sur',from:'el límite con Soacha',to:'la avenida Boyacá',aplica:true},
+ {id:'calle13',name:'Calle 13 (avenida Centenario)',from:'el río Bogotá',to:'la avenida Ciudad de Cali',aplica:true},
+ {id:'calle80',name:'Calle 80',from:'el puente de Guadua',to:'el Portal 80',aplica:true},
+ {id:'septima',name:'Carrera Séptima',from:'la calle 245',to:'la calle 183',aplica:true},
+ {id:'llano',name:'Vía al Llano (avenida Boyacá)',from:'el túnel Argelino Durán Quintero',to:'la antigua vía al Llano',aplica:true},
+ {id:'subacota',name:'Vía Suba-Cota',from:'el río Bogotá',to:'la calle 170',aplica:true},
+ {id:'calera',name:'Vía La Calera',from:'el peaje Patios',to:'la carrera Séptima',aplica:true},
+ {id:'choachi',name:'Vía a Choachí',from:'la vía a Monserrate',to:'la avenida Circunvalar',aplica:true}];
+let HOLIDAYS = ['2026-12-08','2026-12-25','2026-12-27','2027-01-01','2027-01-11','2027-03-22','2027-03-25','2027-03-26','2027-05-01','2027-05-10','2027-05-31','2027-06-07','2027-07-05','2027-07-12','2027-07-20','2027-08-07','2027-08-16','2027-10-18','2027-11-01','2027-11-15','2027-12-08','2027-12-25'];
 let CITIES = [
  {id:'bogota',dane:'11001',dept:'Bogotá D.C.',name:'Bogotá',type:'parity',regional:true,oddDigits:[6,7,8,9,0],evenDigits:[1,2,3,4,5],hours:['06:00-21:00'],confirmedUntil:'2026-12-15',
   notes:'Calendario oficial confirmado hasta el 15 de diciembre. La Secretaría de Movilidad anunciará cómo funciona del 16 al 31 de diciembre.',src:'https://bogota.gov.co/mi-ciudad/movilidad/2026-12/pico-y-placa-bogota-vehiculos-particulares-1-31-de-diciembre-de-2026'},
@@ -487,7 +508,7 @@ function digitOf(p){const m=String(p).toUpperCase().replace(/[^A-Z0-9]/g,'');if(
 function rule(c,date,local){
  const k=key(date),wd=date.getDay();
  if(c.special&&k>=c.special.from&&k<=c.special.to)return {state:'special',reason:c.special.text};
- if(c.regional&&REGIONAL.includes(k))return {state:'reg'};
+ const rg=c.regional&&regDay(date);if(rg)return {state:'reg',prob:rg==='prob'};
  if(c.freeDays&&c.freeDays.includes(k))return {state:'free',digits:[],reason:'La alcaldía levantó la medida ese día.'};
  if(k>c.confirmedUntil)return {state:'unk',reason:'Sin información confirmada después del '+long(parse(c.confirmedUntil))+'.'};
  if(c.type==='unknown')return {state:'nk',reason:'Sin restricción conocida para carros particulares en este municipio. Confirme con la alcaldía.'};
@@ -502,13 +523,20 @@ function rule(c,date,local){
  if(c.type==='weeklyShift'){const i=((c.index+weeksBetween(parse(c.anchor),addDays(date,-(wd-1)))+wd-1)%5+5)%5;return {digits:c.pairs[i],hours:hrs}}
  return {state:'unk',reason:'Sin datos.'};
 }
-function check(c,date,digit,local){const r=rule(c,date,local);if(r.state==='reg'){const hrs=[digit%2?'16:00-20:00':'12:00-16:00'];return {state:'reg',hours:hrs,reason:'Pico y placa regional para entrar a '+short(c)+' por los corredores de ingreso: tu placa (terminada en '+digit+') no puede ingresar de '+dot(hfmt(hrs))+' Dentro de la ciudad no hay restricción. Confirme la fecha en la fuente oficial.'}}if(r.state)return r;if(!r.digits.length)return {state:'free',digits:[],reason:'Ese día no hay restricción.'};return r.digits.includes(digit)?{state:'no',digits:r.digits,hours:r.hours}:{state:'free',digits:r.digits,hours:r.hours,reason:'Restringe placas '+list(r.digits)+'.'}}
+// Pico y placa regional: rige el último día de cada puente festivo (Decreto 652 de 2025). 'si' = fecha anunciada; 'prob' = le corresponde por la regla, sin anuncio todavía.
+function regDay(date){const k=key(date);if(REGIONAL_NO.includes(k))return null;if(REGIONAL.includes(k))return 'si';
+ return (date.getDay()===1&&HOLIDAYS.includes(k))||(date.getDay()===0&&HOLIDAYS.includes(key(addDays(date,-2))))?'prob':null}
+// Horas en que cada placa NO puede entrar: de 12 m. a 4 p. m. solo entran pares; de 4 a 8 p. m. solo impares.
+const regHours=digit=>[digit%2?'12:00-16:00':'16:00-20:00'];
+const regOk=digit=>digit%2?'antes de las 12:00 del mediodía o desde las 4:00 p. m.':'antes de las 4:00 p. m. o desde las 8:00 p. m.';
+const PROB='La Alcaldía aún no ha anunciado esta fecha, pero le corresponde por ser el último día del puente.';
+function check(c,date,digit,local){const r=rule(c,date,local);if(r.state==='reg'){const hrs=regHours(digit);return {state:'reg',prob:r.prob,hours:hrs,reason:'Si vas a entrar a '+short(c)+', tu placa no puede ingresar de '+dot(hfmt(hrs))+' Sí puedes entrar '+regOk(digit)+' Salir y moverte dentro de la ciudad no tiene restricción.'+(r.prob?' '+PROB:'')}}if(r.state)return r;if(!r.digits.length)return {state:'free',digits:[],reason:'Ese día no hay restricción.'};return r.digits.includes(digit)?{state:'no',digits:r.digits,hours:r.hours}:{state:'free',digits:r.digits,hours:r.hours,reason:'Restringe placas '+list(r.digits)+'.'}}
 const stCls=x=>x.state==='no'?'no':x.state==='free'?'':'unk';
 const stTxt=x=>x.state==='no'?'Pico y placa':x.state==='free'?'Libre':x.state==='special'?'Medida especial':x.state==='reg'?'Regional':x.state==='nk'?'Sin dato':'Por confirmar';
 
 // ---------- Estado ----------
 const cached=store.get('rules',null);
-if(cached&&Array.isArray(cached.cities)&&cached.cities.length&&cached.v===2){CITIES=cached.cities;HOLIDAYS=cached.holidays||HOLIDAYS;REGIONAL=cached.regional||REGIONAL;UPDATED=cached.updated||UPDATED}
+if(cached&&Array.isArray(cached.cities)&&cached.cities.length&&cached.v===2){CITIES=cached.cities;HOLIDAYS=cached.holidays||HOLIDAYS;REGIONAL=cached.regional||REGIONAL;REGIONAL_NO=cached.regionalNo||REGIONAL_NO;ENTRADAS=cached.entradas||ENTRADAS;UPDATED=cached.updated||UPDATED}
 CITIES.forEach(c=>{if(c.lat==null&&COORDS[c.id]){c.lat=COORDS[c.id][0];c.lon=COORDS[c.id][1]}});
 let cityId=store.get('city','bogota');if(!byId(cityId))cityId=CITIES[0].id;
 const oldPlate=store.get('plate','');
@@ -668,7 +696,7 @@ function renderHero(){
  const k=cls+big+sub+cd+tm.state;
  if(k!==heroKey){heroKey=k;
   el.className='hero '+cls;
-  el.innerHTML=`<div class="light" aria-hidden="true"><span class="${light===0?'on':''}"></span><span class="${light===1?'on':''}"></span><span class="${light===2?'on':''}"></span></div><div class="big" style="padding-right:44px">${esc(big)}</div><div class="sub">${esc(short(c))} · placa terminada en ${dg.d}. ${esc(sub)}</div>${cd?`<div class="cd"><span>${cd}</span><b id="cdv"></b></div>`:''}<div class="tm"><b>Mañana:</b> ${esc(tm.state==='no'?'pico y placa, '+hfmt(tm.hours):tm.state==='free'?'puedes circular':tm.state==='reg'?'pico y placa regional para entrar, '+hfmt(tm.hours):'por confirmar')}</div>${dg.moto?'<div class="tm">Parece una placa de moto. Esta app solo cubre carros.</div>':''}`}
+  el.innerHTML=`<div class="light" aria-hidden="true"><span class="${light===0?'on':''}"></span><span class="${light===1?'on':''}"></span><span class="${light===2?'on':''}"></span></div><div class="big" style="padding-right:44px">${esc(big)}</div><div class="sub">${esc(short(c))} · placa terminada en ${dg.d}. ${esc(sub)}</div>${cd?`<div class="cd"><span>${cd}</span><b id="cdv"></b></div>`:''}<div class="tm"><b>Mañana:</b> ${esc(tm.state==='no'?'pico y placa, '+hfmt(tm.hours):tm.state==='free'?'puedes circular':tm.state==='reg'?'pico y placa regional, no entres a la ciudad de '+hfmt(tm.hours):'por confirmar')}</div>${dg.moto?'<div class="tm">Parece una placa de moto. Esta app solo cubre carros.</div>':''}`}
  if(target!=null){const v=document.getElementById('cdv');if(v)v.textContent=cdFmt(target*60-(m*60+now.getSeconds()))}
 }
 function renderCal(){
@@ -696,7 +724,7 @@ function renderHoy(){
  const vs=$('#vehSel');vs.hidden=cars.length<2;if(cars.length>1)vs.innerHTML=cars.map(x=>`<option value="${esc(x.id)}"${x.id===activeId?' selected':''}>${esc(plateTxt(x.plate)+(x.alias?' · '+x.alias:''))}</option>`).join('');
  $('#consName').textContent=short(c);$('#consDept').textContent=deptOf(c);
  const rn=regName(regId);$('#regNote').textContent=!a?'':regId===cityId?'Tu placa es de '+short(c)+'.':c.type==='none'||c.type==='unknown'?'':c.hoursOther?'Tu placa es de '+rn+': en '+short(c)+' aplica el horario para placas de otros municipios.':'Tu placa es de '+rn+': en '+short(c)+' aplica la misma regla que a las placas locales.';
- $('#cityNotes').innerHTML=(c.notes?`<div class="alert">${esc(c.notes)}</div>`:'')+(c.src?`<p class="note"><a href="${esc(c.src)}" target="_blank" rel="noopener">Fuente de ${esc(short(c))}</a></p>`:'');
+ $('#cityNotes').innerHTML=(c.regional?entFold(c,!!regDay(T())||!!regDay(addDays(T(),1))):'')+(c.notes?`<div class="alert">${esc(c.notes)}</div>`:'')+(c.src?`<p class="note"><a href="${esc(c.src)}" target="_blank" rel="noopener">Fuente de ${esc(short(c))}</a></p>`:'');
  heroKey='';renderHero();renderCal();drawHoy&&drawHoy();renderTrip();
 }
 
@@ -706,6 +734,44 @@ function tripData(){const dg=digitOf($('#plate').value);let a=$('#t1').value?par
  for(let i=0;i<n;i++){const d=addDays(a,i),cells=cities.map(c=>{const x=check(c,d,dg.d,c.id===regId);const w=worst[c.id];
   worst[c.id]=x.state==='no'?'no':(w==='no'?'no':(x.state!=='free'?'unk':(w||'free')));if(x.state==='no')blocked.push({c,d,x});return x});rows.push({d,cells})}
  return {a,b,dg,n,cities,worst,rows,blocked}}
+// ---------- Entrada a Bogotá según la ruta ----------
+// Entrada más probable según de dónde viene (la persona puede cambiarla). Cundinamarca va por municipio; el resto, por departamento.
+const ENT_DEPT={'calle80':['Antioquia','Caldas','Chocó','Córdoba','Sucre','Bolívar','Atlántico','Magdalena','La Guajira','Cesar'],
+ 'norte':['Boyacá','Santander','Norte de Santander','Arauca'],'llano':['Meta','Guaviare','Casanare','Vichada'],
+ 'sur':['Tolima','Huila','Quindío','Risaralda','Valle del Cauca','Cauca','Nariño','Caquetá','Putumayo']};
+const ENT_MUNI={
+ 'sur':['Soacha','Sibaté','Silvania','Fusagasugá','Granada','Arbeláez','Pasca','San Bernardo','Pandi','Venecia','Cabrera','Tibacuy','Nilo','Ricaurte','Girardot','Agua de Dios'],
+ 'calle13':['Mosquera','Funza','Madrid','Facatativá','Bojacá','Zipacón','Anolaima','Cachipay','Albán','La Mesa','Tena','San Antonio del Tequendama','El Colegio','Viotá','Anapoima','Apulo','Tocaima','Quipile','Jerusalén','Beltrán','Bituima','Chaguaní','Guataquí','Guayabal de Síquima','Nariño','Pulí','San Juan de Rioseco','Vianí'],
+ 'calle80':['El Rosal','Subachoque','San Francisco','La Vega','Supatá','Nocaima','Nimaima','Vergara','Villeta','Sasaima','Quebradanegra','Útica','Guaduas','Tenjo','Tabio','La Peña','Caparrapí','Puerto Salgar'],
+ 'llano':['Chipaque','Une','Cáqueza','Fosca','Quetame','Guayabetal','Gutiérrez','Medina','Paratebueno'],
+ 'choachi':['Choachí','Ubaque','Fómeque'],'calera':['La Calera','Guasca','Junín','Gachetá','Gama','Gachalá','Ubalá'],'subacota':['Cota']};
+const ENT_NONE=['Amazonas','Vaupés','Guainía','Archipiélago de San Andrés, Providencia y Santa Catalina'];
+function guessEntry(c){const m=c.dane&&MUNI[c.dane],dp=deptOf(c),nm=m?m[1]:c.name,has=(o,v)=>Object.keys(o).find(k=>o[k].some(x=>fold(x)===fold(v)));
+ if(ENT_NONE.some(x=>fold(x)===fold(dp))||/san andres|providencia/.test(fold(dp)))return '';
+ return fold(dp)==='cundinamarca'?has(ENT_MUNI,nm)||'norte':has(ENT_DEPT,dp)||''}
+// Llegadas a Bogotá del viaje: cuando una parada es Bogotá y, si el viaje sale de Bogotá, también el regreso.
+function tripEntries(t){const cs=route.map(byId).filter(Boolean),out=[],n=cs.length;
+ cs.forEach((c,i)=>{if(i&&c.regional&&!cs[i-1].regional)out.push({from:cs[i-1],to:c,d:i===n-1&&n>2?t.b:t.a,tit:'Llegada'})});
+ if(n>1&&cs[0].regional&&!cs[n-1].regional)out.push({from:cs[n-1],to:cs[0],d:t.b,tit:'Regreso'});
+ const sv=store.get('entradas',{})||{};
+ out.forEach(e=>{const s=sv[e.from.id];e.sug=guessEntry(e.from);e.id=s==='otra'||ENTRADAS.some(x=>x.id===s)?s:e.sug;e.ent=ENTRADAS.find(x=>x.id===e.id);e.day=regDay(e.d);
+  e.hit=!!e.day&&!!e.ent&&e.ent.aplica;
+  e.near=e.day?[]:[-3,-2,-1,1,2,3].map(x=>addDays(e.d,x)).filter(x=>x>=T()&&regDay(x))});
+ return out}
+const entList=()=>'<ul class="entl">'+ENTRADAS.map(x=>`<li><b>${esc(x.name)}</b><span>${x.aplica?'Desde '+esc(x.from)+' hasta '+esc(x.to):'Sin restricción'}</span></li>`).join('')+'</ul>';
+const entNote=()=>`<p class="note">Son las entradas que nombra la Secretaría de Movilidad. No hay una lista oficial de entradas libres: por una vía que no esté aquí la medida no aplica, pero casi todas las carreteras llegan a una de estas. Los eléctricos e híbridos inscritos están exentos; el pico y placa solidario no sirve ese día. <a href="https://bogota.gov.co/mi-ciudad/movilidad/cuales-son-los-limites-del-pico-y-placa-regional-para-entrar-bogota" target="_blank" rel="noopener">Ver la fuente oficial</a></p>`;
+const entHours='<div class="enth"><div><b>12:00 m. a 4:00 p. m.</b>Solo entran pares (0, 2, 4, 6, 8)</div><div><b>4:00 a 8:00 p. m.</b>Solo entran impares (1, 3, 5, 7, 9)</div></div><p class="note">Antes de las 12:00 m. y después de las 8:00 p. m. entra cualquier placa.</p>';
+function nextReg(n){const o=[];for(let i=0;i<200&&o.length<n;i++){const d=addDays(T(),i),r=regDay(d);if(r)o.push(long(d)+(r==='prob'?' (por anunciar)':''))}return o}
+const entFold=(c,open)=>`<details class="card fold"${open?' open':''}><summary>Entrar a ${esc(short(c))} al final de un puente</summary><div style="margin-top:12px">${entHours}<p style="margin:10px 0"><b>Próximas fechas:</b> ${esc(nextReg(3).join('; ')||'sin fechas cargadas')}.</p>${entList()}${entNote()}</div></details>`;
+function renderEntries(t){const el=$('#entryCard'),es=t?tripEntries(t):[];el.hidden=!es.length;if(!es.length){el.innerHTML='';return}
+ el.innerHTML='<h3>Tu entrada a '+esc(short(es[0].to))+'</h3>'+es.map((e,i)=>{let cls='',big,txt;
+  if(!e.day){big='Sin pico y placa regional';txt='El '+long(e.d)+' no hay control especial en las entradas. Dentro de la ciudad rige la regla normal de ese día.'+(e.near.length?' Ojo si cambias la fecha: sí hay el '+e.near.map(long).join(' y el ')+'.':'');if(e.near.length)cls='unk'}
+  else if(!e.id){cls='unk';big='Elige por dónde entras';txt='El '+long(e.d)+' hay pico y placa regional.'}
+  else if(!e.hit){big='Por ahí no aplica';txt='El '+long(e.d)+' hay pico y placa regional, pero esa vía no está entre las entradas con restricción. Confirma que tu ruta no pase por ninguna de la lista.'}
+  else{cls='no';big='No entres de '+hfmt(regHours(t.dg.d));txt='El '+long(e.d)+(e.day==='prob'?' debe regir':' hay')+' pico y placa regional por '+e.ent.name+'. Con placa terminada en '+t.dg.d+' puedes entrar '+regOk(t.dg.d)+(e.day==='prob'?' '+PROB:'')}
+  return `<div class="entry"><label for="ent${i}">${esc(e.tit)} desde ${esc(short(e.from))}: entro por</label><select id="ent${i}" data-ent="${esc(e.from.id)}">${e.id?'':'<option value="">Elige la entrada</option>'}${ENTRADAS.map(x=>`<option value="${esc(x.id)}"${x.id===e.id?' selected':''}>${esc(x.name)}${x.id===e.sug?' (la más usual)':''}</option>`).join('')}<option value="otra"${e.id==='otra'?' selected':''}>Otra vía que no está en la lista</option></select><div class="detail ${cls}" aria-live="polite"><b>${esc(big)}</b><div>${esc(txt)}</div></div></div>`}).join('')+
+  '<details class="fold" style="margin-top:14px"><summary>Ver horarios y las '+ENTRADAS.filter(x=>x.aplica).length+' entradas con restricción</summary><div style="margin-top:12px">'+entHours+entList()+entNote()+'</div></details>'}
+$('#entryCard').addEventListener('change',e=>{const x=e.target.closest('select[data-ent]');if(!x)return;const m=store.get('entradas',{})||{};m[x.dataset.ent]=x.value;store.set('entradas',m);const id=x.id;renderTrip();const f=document.getElementById(id);if(f)f.focus()});
 // ---------- Buscador de paradas (Viaje) ----------
 const fold=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9ñ ]+/g,' ').replace(/\s+/g,' ').trim();
 let AC_IDX=null;
@@ -738,11 +804,12 @@ function renderRoute(){
 function renderTrip(){
  store.set('route',route);store.set('t1',$('#t1').value);store.set('t2',$('#t2').value);
  const t=tripData(),hero=$('#tripHero'),tb=$('#tripTable');$('#tripPlate').textContent=$('#plate').value?plateTxt($('#plate').value):'sin vehículo';
- if(!t){hero.className='hero unk';hero.innerHTML='<div class="big">Falta tu vehículo</div><div class="sub">Regístralo en Parámetros.</div>';tb.innerHTML='';drawViaje&&drawViaje();renderAlerts();return}
- const unk=Object.values(t.worst).includes('unk');
+ if(!t){hero.className='hero unk';hero.innerHTML='<div class="big">Falta tu vehículo</div><div class="sub">Regístralo en Parámetros.</div>';tb.innerHTML='';renderEntries(null);drawViaje&&drawViaje();renderAlerts();return}
+ renderEntries(t);const ents=tripEntries(t).filter(e=>e.hit);
+ const unk=ents.length||Object.values(t.worst).includes('unk');
  hero.className='hero '+(t.blocked.length?'no':unk?'unk':'');
- hero.innerHTML=`<div class="big">${t.blocked.length?t.blocked.length+(t.blocked.length>1?' días':' día')+' con pico y placa':'Ruta sin pico y placa'}</div><div class="sub">Placa terminada en ${t.dg.d}, del ${esc(long(t.a))} al ${esc(long(t.b))}.</div>${t.blocked.length?'<div class="tm">'+t.blocked.map(b=>esc(short(b.c)+', '+WD[b.d.getDay()]+' '+b.d.getDate()+': '+hfmt(b.x.hours))).join('<br>')+'</div>':''}${unk?'<div class="tm">Algunos días están por confirmar o tienen medida especial.</div>':''}`;
- tb.innerHTML='<table class="tt"><thead><tr><th>Día</th>'+t.cities.map(c=>`<th>${esc(short(c))}</th>`).join('')+'</tr></thead><tbody>'+t.rows.map(r=>`<tr><td style="white-space:nowrap"><b>${WD[r.d.getDay()].slice(0,3)} ${r.d.getDate()} ${MO[r.d.getMonth()]}</b></td>`+r.cells.map((x,i)=>`<td data-l="${esc(short(t.cities[i]))}" class="${x.state==='no'?'no':x.state==='free'?'ok':'unk'}">${esc(x.state==='no'?hfmt(x.hours):stTxt(x))}</td>`).join('')+'</tr>').join('')+'</tbody></table>'+(t.n===31?'<p class="note">Mostramos máximo 31 días.</p>':'');
+ hero.innerHTML=`<div class="big">${t.blocked.length?t.blocked.length+(t.blocked.length>1?' días':' día')+' con pico y placa':ents.length?'Cuida la hora de entrada':'Ruta sin pico y placa'}</div><div class="sub">Placa terminada en ${t.dg.d}, del ${esc(long(t.a))} al ${esc(long(t.b))}.</div>${t.blocked.length?'<div class="tm">'+t.blocked.map(b=>esc(short(b.c)+', '+WD[b.d.getDay()]+' '+b.d.getDate()+': '+hfmt(b.x.hours))).join('<br>')+'</div>':''}${ents.map(e=>`<div class="tm">${esc(e.tit)} a ${esc(short(e.to))} el ${esc(long(e.d))}: ${e.day==='prob'?'debe regir':'hay'} pico y placa regional. No entres de ${esc(dot(hfmt(regHours(t.dg.d))))}</div>`).join('')}${t.rows.some(r=>r.cells.some(x=>!['no','free','reg'].includes(x.state)))?'<div class="tm">Algunos días están por confirmar o tienen medida especial.</div>':''}`;
+ tb.innerHTML='<table class="tt"><thead><tr><th>Día</th>'+t.cities.map(c=>`<th>${esc(short(c))}</th>`).join('')+'</tr></thead><tbody>'+t.rows.map(r=>`<tr><td style="white-space:nowrap"><b>${WD[r.d.getDay()].slice(0,3)} ${r.d.getDate()} ${MO[r.d.getMonth()]}</b></td>`+r.cells.map((x,i)=>`<td data-l="${esc(short(t.cities[i]))}" class="${x.state==='no'?'no':x.state==='free'?'ok':'unk'}">${esc(x.state==='no'?hfmt(x.hours):x.state==='reg'?'Regional: no entrar '+hfmt(x.hours):stTxt(x))}</td>`).join('')+'</tr>').join('')+'</tbody></table>'+(t.n===31?'<p class="note">Mostramos máximo 31 días.</p>':'');
  drawViaje&&drawViaje();renderAlerts();
 }
 
@@ -782,8 +849,9 @@ async function rmCar(id){cars=cars.filter(x=>x.id!==id);store.set('cars',cars);i
 function alertItems(){
  const tm=addDays(T(),1),items=[];
  cars.forEach(car=>{const c=byId(car.city),dg=digitOf(car.plate);if(!c||!dg)return;const x=check(c,tm,dg.d,isLocal(car,c));
-  items.push({cls:x.state==='no'?'':x.state==='free'?'ok':'unk',no:x.state==='no',t:`${plateTxt(car.plate)}${car.alias?' ('+car.alias+')':''} en ${short(c)}: ${x.state==='no'?'pico y placa '+hfmt(x.hours):x.state==='free'?'puede circular':'por confirmar'}`})});
+  items.push({cls:x.state==='no'?'':x.state==='free'?'ok':'unk',no:x.state==='no',t:`${plateTxt(car.plate)}${car.alias?' ('+car.alias+')':''} en ${short(c)}: ${x.state==='no'?'pico y placa '+hfmt(x.hours):x.state==='free'?'puede circular':x.state==='reg'?'pico y placa regional, no entrar a la ciudad de '+hfmt(x.hours):'por confirmar'}`})});
  const t=tripData();if(t&&t.b>=T()&&t.a<=addDays(T(),7))t.blocked.filter(b=>b.d>=T()).forEach(b=>items.push({cls:'',no:true,t:`Viaje, ${long(b.d)}: ${short(b.c)} con pico y placa ${hfmt(b.x.hours)}`}));
+ if(t)tripEntries(t).filter(e=>e.hit&&e.d>=T()&&e.d<=addDays(T(),7)).forEach(e=>items.push({cls:'',no:true,t:`${e.tit} a ${short(e.to)} el ${long(e.d)} por ${e.ent.name}: no entres de ${hfmt(regHours(t.dg.d))}`}));
  cars.forEach(car=>DOCS.forEach(([k,n])=>{if(!car[k])return;const st=docStatus(car[k]);if(st.cls)items.push({cls:st.cls==='bad'?'':'unk',no:st.cls==='bad',t:`${n} de ${plateTxt(car.plate)}: ${st.txt.toLowerCase()} (${fmtD(car[k])})`})}));
  return items;
 }
@@ -833,6 +901,7 @@ function icsEvents(){
   const ds=key(d).replace(/-/g,'');ev.push(['BEGIN:VEVENT','UID:'+ds+'-'+c.id+'-'+who.replace(/\W/g,'')+'@picoyplaca','DTSTAMP:'+ds+'T000000Z','DTSTART;TZID=America/Bogota:'+ds+'T'+pad(h)+pad(m)+'00','DTEND;TZID=America/Bogota:'+ds+'T'+pad(h2)+pad(m2)+'00','SUMMARY:Pico y placa '+who+' en '+short(c),'DESCRIPTION:Horario: '+hfmt(x.hours)+'. Confirme en la fuente oficial.','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Mañana tiene pico y placa '+who+' en '+short(c),'TRIGGER:-PT'+(h*60+m+240)+'M','END:VALARM','END:VEVENT'].join('\r\n'))};
  for(let i=0;i<30;i++){const d=addDays(T(),i);cars.forEach(car=>{const c=byId(car.city),dg=digitOf(car.plate);if(!c||!dg)return;const x=check(c,d,dg.d,isLocal(car,c));if(x.state==='no')add(d,c,x,plateTxt(car.plate))})}
  const t=tripData();if(t)t.blocked.filter(b=>b.d>=T()).forEach(b=>add(b.d,b.c,b.x,'placa '+t.dg.d+' (viaje)'));
+ if(t)tripEntries(t).filter(e=>e.hit&&e.d>=T()).forEach(e=>add(e.d,e.to,{hours:regHours(t.dg.d)},'regional para entrar, placa '+t.dg.d));
  if(!cars.length){const {c,dg,local}=cur();if(dg)for(let i=0;i<30;i++){const d=addDays(T(),i),x=check(c,d,dg.d,local);if(x.state==='no')add(d,c,x,plateTxt($('#plate').value))}}
  cars.forEach(car=>DOCS.forEach(([k,n])=>{const v=car[k];if(!v||v<key(T()))return;const ds=v.replace(/-/g,'');ev.push(['BEGIN:VEVENT','UID:'+ds+'-'+k+'-'+car.plate+'@sampao','DTSTAMP:'+ds+'T000000Z','DTSTART;TZID=America/Bogota:'+ds+'T090000','DTEND;TZID=America/Bogota:'+ds+'T093000','SUMMARY:Vence '+n+' de '+plateTxt(car.plate),'DESCRIPTION:Renueva el '+n+' antes de esta fecha.',...[30,15,1].flatMap(d=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:El '+n+' de '+plateTxt(car.plate)+' vence en '+d+(d===1?' día':' días'),'TRIGGER:-P'+d+'D','END:VALARM']),'END:VEVENT'].join('\r\n'))}));
  return ev;
@@ -873,13 +942,16 @@ function citiesFromSheet(rows){
   const u=normDate(o.actualizado);if(u>upd)upd=u;out.push(c)});
  return {out,upd};
 }
+function entradasFrom(rows){if(!Array.isArray(rows)||rows.length<2)return [];const h=rows[0].map(x=>String(x).trim().toLowerCase());
+ return rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]==null?'':String(r[i]).trim());return {id:(o.id||'').toLowerCase().replace(/[^a-z0-9]/g,''),name:(o.entrada||'').slice(0,60),from:(o.desde||'').slice(0,80),to:(o.hasta||'').slice(0,80),aplica:!/^no/i.test(o.aplica||'')}}).filter(x=>x.id&&x.name)}
 async function loadRules(fresh){
  const msg=$('#sheetMsg');msg.textContent='Buscando reglas actualizadas…';
  try{const {j,src}=await fetchRules();
   if(!j||!Array.isArray(j.ciudades)||j.ciudades.length<2)throw 0;
   const {out,upd}=citiesFromSheet(j.ciudades);if(!out.length)throw 0;const fr=Array.isArray(j.festivos)&&j.festivos.length>1?j.festivos:null;
-  CITIES=out;UPDATED=upd||j.actualizado||UPDATED;if(fr){HOLIDAYS=fr.slice(1).map(r=>normDate(r[0])).filter(Boolean);REGIONAL=fr.slice(1).filter(r=>/^s[ií]/i.test(String(r[2]||''))).map(r=>normDate(r[0])).filter(Boolean)}
-  store.set('rules',{v:2,cities:CITIES,holidays:HOLIDAYS,regional:REGIONAL,updated:UPDATED});
+  CITIES=out;UPDATED=upd||j.actualizado||UPDATED;if(fr){HOLIDAYS=fr.slice(1).map(r=>normDate(r[0])).filter(Boolean);const rb=re=>fr.slice(1).filter(r=>re.test(String(r[2]||'').trim())).map(r=>normDate(r[0])).filter(Boolean);REGIONAL=rb(/^s[ií]/i);REGIONAL_NO=rb(/^no/i)}
+  const en=entradasFrom(j.entradas);if(en.length)ENTRADAS=en;
+  store.set('rules',{v:2,cities:CITIES,holidays:HOLIDAYS,regional:REGIONAL,regionalNo:REGIONAL_NO,entradas:ENTRADAS,updated:UPDATED});
   const at=new Date();
   msg.textContent=(navigator.onLine===false?'Sin conexión: usando las últimas reglas descargadas':'Reglas al día'+(src==='hoja'?' desde la hoja oficial':''))+' ('+out.length+' ciudades, revisadas el '+long(parse(UPDATED))+'). Comprobado a las '+h12(pad(at.getHours())+':'+pad(at.getMinutes()));
   if(!byId(cityId))cityId=CITIES[0].id;if(regId!=='otro'&&!byId(regId))regId='otro';fillSelects();route=route.filter(id=>byId(id));if(route.length<2)route=[CITIES[0].id,CITIES[0].id];
@@ -944,8 +1016,9 @@ function renderGcal(){const el=document.getElementById('gcal');if(!el)return;con
 // Cola de avisos: la app calcula los próximos 45 días y la deja guardada para que el service worker la use con la app cerrada
 function buildQueue(){const q=[],today=T(),t=store.get('tripSet',0)?tripData():null;
  for(let i=0;i<45;i++){const day=addDays(today,i),eve=addDays(day,-1),msgs=[];
-  cars.forEach(car=>{const c=byId(car.city),dg=digitOf(car.plate);if(!c||!dg)return;const x=check(c,day,dg.d,isLocal(car,c));if(x.state==='no')msgs.push(plateTxt(car.plate)+' en '+short(c)+' ('+hfmt(x.hours)+')');else if(x.state==='reg')msgs.push(plateTxt(car.plate)+': pico y placa regional para entrar a '+short(c)+' ('+hfmt(x.hours)+')')});
+  cars.forEach(car=>{const c=byId(car.city),dg=digitOf(car.plate);if(!c||!dg)return;const x=check(c,day,dg.d,isLocal(car,c));if(x.state==='no')msgs.push(plateTxt(car.plate)+' en '+short(c)+' ('+hfmt(x.hours)+')');else if(x.state==='reg')msgs.push(plateTxt(car.plate)+': pico y placa regional, no entrar a '+short(c)+' de '+hfmt(x.hours))});
   if(t)t.blocked.filter(b=>key(b.d)===key(day)).forEach(b=>msgs.push('Viaje: '+short(b.c)+' ('+hfmt(b.x.hours)+')'));
+  if(t)tripEntries(t).filter(e=>e.hit&&key(e.d)===key(day)).forEach(e=>msgs.push(e.tit+' a '+short(e.to)+' por '+e.ent.name+': no entres de '+hfmt(regHours(t.dg.d))));
   if(msgs.length)q.push({id:'pyp-'+key(day),at:new Date(eve.getFullYear(),eve.getMonth(),eve.getDate(),19,0).getTime(),until:new Date(day.getFullYear(),day.getMonth(),day.getDate(),12,0).getTime(),title:'Pico y placa el '+long(day),body:msgs.join('; ').slice(0,280)})}
  cars.forEach(car=>DOCS.forEach(([k,n])=>{const v=car[k];if(!v)return;[30,15,1,0].forEach(d=>{const f=addDays(parse(v),-d);if(f<addDays(today,-1))return;
   q.push({id:'doc-'+car.id+'-'+k+'-'+v+'-'+d,at:new Date(f.getFullYear(),f.getMonth(),f.getDate(),8,0).getTime(),until:addDays(f,1).getTime()+(d?8*36e5:0),title:n+' de '+plateTxt(car.plate),body:d?'Vence en '+d+(d===1?' día':' días')+' ('+fmtD(v)+'). Renuévalo a tiempo.':'Vence hoy ('+fmtD(v)+').'})})}));
