@@ -147,6 +147,8 @@ select,input[type=text],input[type=date]{width:100%;font-size:16px;padding:10px 
 .cal button[aria-pressed=true]{box-shadow:0 0 0 3px var(--yel),0 0 0 5px var(--ink)}
 .cal .n{font:800 20px/1 "Barlow Condensed"}
 .cal .t{font-size:12px;line-height:1.15;font-weight:600}
+.cal button{position:relative}.cal .f,.holn i{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--yel);color:#121212;border:1.5px solid #121212;font:800 12px/1 "Barlow Condensed"}.cal .f{position:absolute;top:4px;right:4px}
+.holn{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;margin:10px 0 0;font-size:14px}.holn:empty{display:none}
 .calh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .calh h3{margin-right:auto;text-transform:capitalize}
 .entry{margin-top:14px}
@@ -299,6 +301,7 @@ td.ok{color:var(--go);font-weight:600}
 <div class="calh"><h3 id="calTitle"></h3><button class="btn ghost sm" id="calPrev" aria-label="Mes anterior">‹</button><button class="btn ghost sm" id="calToday">Hoy</button><button class="btn ghost sm" id="calNext" aria-label="Mes siguiente">›</button></div>
 <div class="cal" id="cal"></div>
 <div class="legend"><span style="--c:var(--goS);">Puedes circular</span><span style="--c:var(--stop)">Pico y placa</span><span style="--c:var(--ambS)">Por confirmar o sin dato</span></div>
+<p class="holn" id="holn"></p>
 <div class="detail" id="detail" aria-live="polite"></div>
 </div>
 <details class="card fold" id="mapFold"><summary>Ver el mapa de Colombia</summary><div class="mapc" id="mapHoy" style="margin-top:12px"></div></details>
@@ -422,6 +425,7 @@ let ENTRADAS = [
  {id:'subacota',name:'Vía Suba-Cota',from:'el río Bogotá',to:'la calle 170',aplica:true},
  {id:'calera',name:'Vía La Calera',from:'el peaje Patios',to:'la carrera Séptima',aplica:true},
  {id:'choachi',name:'Vía a Choachí',from:'la vía a Monserrate',to:'la avenida Circunvalar',aplica:true}];
+let HOLNAMES = {'2027-01-01':'Año Nuevo','2027-01-11':'Reyes Magos'};
 let HOLIDAYS = ['2026-12-08','2026-12-25','2026-12-27','2027-01-01','2027-01-11','2027-03-22','2027-03-25','2027-03-26','2027-05-01','2027-05-10','2027-05-31','2027-06-07','2027-07-05','2027-07-12','2027-07-20','2027-08-07','2027-08-16','2027-10-18','2027-11-01','2027-11-15','2027-12-08','2027-12-25'];
 let CITIES = [
  {id:'bogota',dane:'11001',dept:'Bogotá D.C.',name:'Bogotá',type:'parity',regional:true,oddDigits:[6,7,8,9,0],evenDigits:[1,2,3,4,5],hours:['06:00-21:00'],confirmedUntil:'2026-12-15',
@@ -537,7 +541,7 @@ const stTxt=x=>x.state==='no'?'Pico y placa':x.state==='free'?'Libre':x.state===
 
 // ---------- Estado ----------
 const cached=store.get('rules',null);
-if(cached&&Array.isArray(cached.cities)&&cached.cities.length&&cached.v===2){CITIES=cached.cities;HOLIDAYS=cached.holidays||HOLIDAYS;REGIONAL=cached.regional||REGIONAL;REGIONAL_NO=cached.regionalNo||REGIONAL_NO;ENTRADAS=cached.entradas||ENTRADAS;UPDATED=cached.updated||UPDATED}
+if(cached&&Array.isArray(cached.cities)&&cached.cities.length&&cached.v===2){CITIES=cached.cities;HOLIDAYS=cached.holidays||HOLIDAYS;HOLNAMES=cached.holNames||HOLNAMES;REGIONAL=cached.regional||REGIONAL;REGIONAL_NO=cached.regionalNo||REGIONAL_NO;ENTRADAS=cached.entradas||ENTRADAS;UPDATED=cached.updated||UPDATED}
 CITIES.forEach(c=>{if(c.lat==null&&COORDS[c.id]){c.lat=COORDS[c.id][0];c.lon=COORDS[c.id][1]}});
 let cityId=store.get('city','bogota');if(!byId(cityId))cityId=CITIES[0].id;
 const oldPlate=store.get('plate','');
@@ -702,6 +706,7 @@ function renderHero(){
 }
 // Festivo de verdad: la lista también trae domingos de regreso de puente, que no se marcan.
 const isHol=d=>d.getDay()!==0&&HOLIDAYS.includes(key(d));
+const holName=d=>String(HOLNAMES[key(d)]||'');
 function renderCal(){
  const {c,dg,local}=cur();const y=calMonth.getFullYear(),mo=calMonth.getMonth();
  $('#calTitle').textContent=MOL[mo]+' '+y+' · '+short(c);
@@ -711,14 +716,16 @@ function renderCal(){
  for(let d=1;d<=days;d++){const dt=new Date(y,mo,d),k=key(dt);let x=dg?check(c,dt,dg.d,local):{state:'unk'};
   if(!dg){const r=[0,1,2,3,4,5,6,7,8,9].map(n=>[n,check(c,dt,n,local)]),no=r.filter(a=>a[1].state==='no').map(a=>a[0]),s0=r[0][1].state;
    x=no.length?{state:'all',t:no.join('-')}:(s0==='free'||s0==='nk')?r[0][1]:{state:'unk'}}
-  const t=x.state==='all'?x.t:x.state==='reg'?'Regional':x.state==='no'?hfmt(x.hours).replace(/ a\. m\.| p\. m\./g,'').replace(/, /g,' · '):(isHol(dt)&&(x.state==='free'||x.state==='unk'))?'Festivo':x.state==='free'?'Libre':x.state==='nk'?'—':'?';
-  h+=`<button type="button" class="${x.state==='all'?'unk':stCls(x)}${k<tk?' off':''}${k===tk?' today':''}" data-k="${k}" aria-pressed="${k===selDay}" aria-label="${esc(long(dt)+': '+(x.state==='all'?'pico y placa para placas '+x.t:stTxt(x)))}"><span class="n">${d}</span><span class="t">${esc(t)}</span></button>`}
+  const t=x.state==='all'?x.t:x.state==='reg'?'Regional':x.state==='no'?hfmt(x.hours).replace(/ a\. m\.| p\. m\./g,'').replace(/, /g,' · '):isHol(dt)&&(x.state==='free'||x.state==='unk')?'Festivo':x.state==='free'?'Libre':x.state==='nk'?'—':'?';
+  h+=`<button type="button" class="${x.state==='all'?'unk':stCls(x)}${k<tk?' off':''}${k===tk?' today':''}" data-k="${k}" aria-pressed="${k===selDay}" aria-label="${esc(long(dt)+': '+(x.state==='all'?'pico y placa para placas '+x.t:stTxt(x))+(isHol(dt)?', festivo '+holName(dt):''))}"><span class="n">${d}</span>${isHol(dt)?'<span class="f" aria-hidden="true">F</span>':''}<span class="t">${esc(t)}</span></button>`}
+ const hd=[];for(let d=1;d<=days;d++){const dt=new Date(y,mo,d);if(isHol(dt))hd.push(long(dt)+(holName(dt)?' ('+holName(dt)+')':''))}
+ $('#holn').innerHTML=hd.length?'<i aria-hidden="true">F</i><b>'+(hd.length>1?'Festivos':'Festivo')+':</b> '+esc(hd.join(' · ')):'';
  $('#cal').innerHTML=h;renderDetail();
 }
 function renderDetail(){
  const {c,dg,local}=cur(),dt=parse(selDay),el=$('#detail');if(!dg){el.className='detail unk';el.innerHTML='Sin vehículo, cada día muestra los últimos dígitos de placa que tienen pico y placa. <a href="#param" data-go="param">Registra tu placa en Parámetros</a> para ver si te toca a ti.';return}
  const x=check(c,dt,dg.d,local);el.className='detail '+stCls(x);
- el.innerHTML=`<b>${esc(long(dt))}${isHol(dt)?' · festivo':''}</b><div>${x.state==='no'?'Tienes pico y placa: '+esc(dot(hfmt(x.hours)))+' Restringe placas '+esc(list(x.digits))+'.':x.state==='free'?'Puedes circular. '+esc(x.reason||''):esc(x.reason||'Por confirmar.')}</div>`;
+ el.innerHTML=`<b>${esc(long(dt))}${isHol(dt)?' · Festivo'+(holName(dt)?': '+esc(holName(dt)):''):''}</b><div>${x.state==='no'?'Tienes pico y placa: '+esc(dot(hfmt(x.hours)))+' Restringe placas '+esc(list(x.digits))+'.':x.state==='free'?'Puedes circular. '+esc(x.reason||''):esc(x.reason||'Por confirmar.')}</div>`;
 }
 function renderHoy(){
  const {c}=cur();store.set('city',cityId);store.set('plate',$('#plate').value);store.set('reg',regId);
@@ -955,9 +962,9 @@ async function loadRules(fresh){
  try{const {j,src}=await fetchRules();
   if(!j||!Array.isArray(j.ciudades)||j.ciudades.length<2)throw 0;
   const {out,upd}=citiesFromSheet(j.ciudades);if(!out.length)throw 0;const fr=Array.isArray(j.festivos)&&j.festivos.length>1?j.festivos:null;
-  CITIES=out;UPDATED=upd||j.actualizado||UPDATED;if(fr){HOLIDAYS=fr.slice(1).map(r=>normDate(r[0])).filter(Boolean);const rb=re=>fr.slice(1).filter(r=>re.test(String(r[2]||'').trim())).map(r=>normDate(r[0])).filter(Boolean);REGIONAL=rb(/^s[ií]/i);REGIONAL_NO=rb(/^no/i)}
+  CITIES=out;UPDATED=upd||j.actualizado||UPDATED;if(fr){HOLNAMES=Object.fromEntries(fr.slice(1).map(r=>[normDate(r[0]),String(r[1]||'').slice(0,50)]).filter(x=>x[0]));HOLIDAYS=fr.slice(1).map(r=>normDate(r[0])).filter(Boolean);const rb=re=>fr.slice(1).filter(r=>re.test(String(r[2]||'').trim())).map(r=>normDate(r[0])).filter(Boolean);REGIONAL=rb(/^s[ií]/i);REGIONAL_NO=rb(/^no/i)}
   const en=entradasFrom(j.entradas);if(en.length)ENTRADAS=en;
-  store.set('rules',{v:2,cities:CITIES,holidays:HOLIDAYS,regional:REGIONAL,regionalNo:REGIONAL_NO,entradas:ENTRADAS,updated:UPDATED});
+  store.set('rules',{v:2,cities:CITIES,holidays:HOLIDAYS,holNames:HOLNAMES,regional:REGIONAL,regionalNo:REGIONAL_NO,entradas:ENTRADAS,updated:UPDATED});
   const at=new Date();
   msg.textContent=(navigator.onLine===false?'Sin conexión: usando las últimas reglas descargadas':'Reglas al día'+(src==='hoja'?' desde la hoja oficial':''))+' ('+out.length+' ciudades, revisadas el '+long(parse(UPDATED))+'). Comprobado a las '+h12(pad(at.getHours())+':'+pad(at.getMinutes()));
   if(!byId(cityId))cityId=CITIES[0].id;if(regId!=='otro'&&!byId(regId))regId='otro';fillSelects();route=route.filter(id=>byId(id));if(route.length<2)route=[CITIES[0].id,CITIES[0].id];
