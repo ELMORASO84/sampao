@@ -700,6 +700,8 @@ function renderHero(){
   el.innerHTML=`<div class="light" aria-hidden="true"><span class="${light===0?'on':''}"></span><span class="${light===1?'on':''}"></span><span class="${light===2?'on':''}"></span></div><div class="big" style="padding-right:44px">${esc(big)}</div><div class="sub">${esc(short(c))} · placa terminada en ${dg.d}. ${esc(sub)}</div>${cd?`<div class="cd"><span>${cd}</span><b id="cdv"></b></div>`:''}<div class="tm"><b>Mañana:</b> ${esc(tm.state==='no'?'pico y placa, '+hfmt(tm.hours):tm.state==='free'?'puedes circular':tm.state==='reg'?'pico y placa regional, no entres a la ciudad de '+hfmt(tm.hours):'por confirmar')}</div>${dg.moto?'<div class="tm">Parece una placa de moto. Esta app solo cubre carros.</div>':''}`}
  if(target!=null){const v=document.getElementById('cdv');if(v)v.textContent=cdFmt(target*60-(m*60+now.getSeconds()))}
 }
+// Festivo de verdad: la lista también trae domingos de regreso de puente, que no se marcan.
+const isHol=d=>d.getDay()!==0&&HOLIDAYS.includes(key(d));
 function renderCal(){
  const {c,dg,local}=cur();const y=calMonth.getFullYear(),mo=calMonth.getMonth();
  $('#calTitle').textContent=MOL[mo]+' '+y+' · '+short(c);
@@ -709,14 +711,14 @@ function renderCal(){
  for(let d=1;d<=days;d++){const dt=new Date(y,mo,d),k=key(dt);let x=dg?check(c,dt,dg.d,local):{state:'unk'};
   if(!dg){const r=[0,1,2,3,4,5,6,7,8,9].map(n=>[n,check(c,dt,n,local)]),no=r.filter(a=>a[1].state==='no').map(a=>a[0]),s0=r[0][1].state;
    x=no.length?{state:'all',t:no.join('-')}:(s0==='free'||s0==='nk')?r[0][1]:{state:'unk'}}
-  const t=x.state==='all'?x.t:x.state==='reg'?'Regional':x.state==='no'?hfmt(x.hours).replace(/ a\. m\.| p\. m\./g,'').replace(/, /g,' · '):x.state==='free'?'Libre':x.state==='nk'?'—':'?';
+  const t=x.state==='all'?x.t:x.state==='reg'?'Regional':x.state==='no'?hfmt(x.hours).replace(/ a\. m\.| p\. m\./g,'').replace(/, /g,' · '):(isHol(dt)&&(x.state==='free'||x.state==='unk'))?'Festivo':x.state==='free'?'Libre':x.state==='nk'?'—':'?';
   h+=`<button type="button" class="${x.state==='all'?'unk':stCls(x)}${k<tk?' off':''}${k===tk?' today':''}" data-k="${k}" aria-pressed="${k===selDay}" aria-label="${esc(long(dt)+': '+(x.state==='all'?'pico y placa para placas '+x.t:stTxt(x)))}"><span class="n">${d}</span><span class="t">${esc(t)}</span></button>`}
  $('#cal').innerHTML=h;renderDetail();
 }
 function renderDetail(){
  const {c,dg,local}=cur(),dt=parse(selDay),el=$('#detail');if(!dg){el.className='detail unk';el.innerHTML='Sin vehículo, cada día muestra los últimos dígitos de placa que tienen pico y placa. <a href="#param" data-go="param">Registra tu placa en Parámetros</a> para ver si te toca a ti.';return}
  const x=check(c,dt,dg.d,local);el.className='detail '+stCls(x);
- el.innerHTML=`<b>${esc(long(dt))}</b><div>${x.state==='no'?'Tienes pico y placa: '+esc(dot(hfmt(x.hours)))+' Restringe placas '+esc(list(x.digits))+'.':x.state==='free'?'Puedes circular. '+esc(x.reason||''):esc(x.reason||'Por confirmar.')}</div>`;
+ el.innerHTML=`<b>${esc(long(dt))}${isHol(dt)?' · festivo':''}</b><div>${x.state==='no'?'Tienes pico y placa: '+esc(dot(hfmt(x.hours)))+' Restringe placas '+esc(list(x.digits))+'.':x.state==='free'?'Puedes circular. '+esc(x.reason||''):esc(x.reason||'Por confirmar.')}</div>`;
 }
 function renderHoy(){
  const {c}=cur();store.set('city',cityId);store.set('plate',$('#plate').value);store.set('reg',regId);
