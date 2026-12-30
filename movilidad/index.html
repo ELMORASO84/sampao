@@ -250,6 +250,8 @@ td.ok{color:var(--go);font-weight:600}
 .fs legend{font-weight:700;padding:0 6px}
 .docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
 .doc{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--go);border-radius:12px;padding:10px 14px;box-shadow:var(--sh)}
+button.doc{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}
+button.doc .st::after{content:" ›"}
 .doc.soon{border-left-color:var(--amb)}
 .doc.bad{border-left-color:var(--stop)}
 .doc b{font:700 18px "Barlow Condensed"}
@@ -949,7 +951,7 @@ function renderDocs(){renderGcal();
  if(!cars.length){el.innerHTML='<div class="doc soon"><div><b>SOAT y técnico-mecánica</b><div class="note" style="margin:0">Registra tu vehículo y las fechas en Parámetros para recibir avisos.</div></div><button type="button" class="btn sm" data-go="param">Registrar</button></div>';return}
  const rows=[],seen=new Set();cars.filter(c=>c.plate===clean).concat(cars.filter(c=>c.plate!==clean)).forEach(car=>DOCS.forEach(([k,n])=>{const st=docStatus(car[k]),id=car.plate+k;if(seen.has(id))return;if(car.plate===clean||(car[k]&&st.cls)){seen.add(id);rows.push({car,n,k,st})}}));
  if(!rows.length){el.innerHTML='';return}
- el.innerHTML='<div class="docs">'+rows.slice(0,6).map(r=>`<div class="doc ${r.st.cls}"><div><b>${esc(r.n)}</b> <span class="note" style="margin:0">${esc(plateTxt(r.car.plate))}</span><div class="note" style="margin:0">${r.car[r.k]?'Vence el '+esc(fmtD(r.car[r.k])):'Anota la fecha en Parámetros'}</div></div><span class="st">${esc(r.st.txt)}</span></div>`).join('')+'</div>';
+ el.innerHTML='<div class="docs">'+rows.slice(0,6).map(r=>`<button type="button" class="doc ${r.st.cls}" data-doc="${esc(r.k)}" data-car="${esc(r.car.id)}"><span><b>${esc(r.n)}</b> <span class="note" style="margin:0">${esc(plateTxt(r.car.plate))}</span><span class="note" style="margin:0;display:block">${r.car[r.k]?'Vence el '+esc(fmtD(r.car[r.k])):'Toca para poner la fecha'}</span></span><span class="st">${esc(r.st.txt)}</span></button>`).join('')+'</div>';
 }
 function renderGarage(){
  const g=$('#garage'),tm=addDays(T(),1);
@@ -983,10 +985,10 @@ function renderAlerts(){scheduleQueue();
  $('#alerts').innerHTML=items.map(i=>`<li class="${i.cls}">${esc(i.t)}</li>`).join('');
 }
 // ---------- Parámetros ----------
-let editId=null;
+let editId=null,backHoy=false;
 function setPair(ds,ms,id){const c=byId(id)||byId('bogota');const dp=deptOf(c);$(ds).innerHTML=DEPTS.map(d=>`<option${d===dp?' selected':''}>${esc(d)}</option>`).join('');$(ms).innerHTML=muniOpts(dp,c.id)}
 const capOf=dp=>{const m=MUNIS.find(x=>x[2]===dp&&x[0].endsWith('001'))||MUNIS.find(x=>x[2]===dp);return placeId(m[0])};
-function openForm(car){editId=car?car.id:null;$('#pTitle').textContent=car?'Editar '+plateTxt(car.plate):(cars.length?'Agregar otro vehículo':'Agregar vehículo');$('#pPlate').value=car?car.plate:'';$('#pAlias').value=car?car.alias:'';
+function openForm(car){backHoy=false;editId=car?car.id:null;$('#pTitle').textContent=car?'Editar '+plateTxt(car.plate):(cars.length?'Agregar otro vehículo':'Agregar vehículo');$('#pPlate').value=car?car.plate:'';$('#pAlias').value=car?car.alias:'';
  const reg=car&&car.reg!=='otro'?car.reg:(regId!=='otro'&&byId(regId)?regId:'bogota'),city=car?car.city:reg;
  setPair('#pRegDept','#pReg',reg);setPair('#pCityDept','#pCity',city);$('#pSame').checked=city===reg;$('#pCityRow').hidden=city===reg;
  $('#pSoat').value=car?car.soat:'';$('#pRtm').value=car?car.rtm:'';$('#pCancel').hidden=!car;$('#pMsg').textContent=''}
@@ -995,7 +997,14 @@ $('#pCityDept').addEventListener('change',e=>{$('#pCity').innerHTML=muniOpts(e.t
 $('#pSame').addEventListener('change',e=>{$('#pCityRow').hidden=e.target.checked;if(!e.target.checked)setPair('#pCityDept','#pCity',$('#pReg').value)});
 $('#pPlate').addEventListener('input',e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(v!==e.target.value)e.target.value=v});
 $('#pCancel').addEventListener('click',()=>openForm(null));
+// Fechas escritas en el formulario para un vehículo que ya existe: se guardan aunque no se haya tocado "Editar" o "Guardar".
+const formDates=()=>{const o={};DOCS.forEach(([k])=>{const v=$(k==='soat'?'#pSoat':'#pRtm').value;if(/^\d{4}-\d{2}-\d{2}$/.test(v))o[k]=v});return o};
+function formCar(){if(editId)return cars.find(c=>c.id===editId)||null;const id=$('#pPlate').value.toLowerCase().replace(/[^a-z0-9]/g,'');return id?cars.find(c=>c.id===id)||null:cars.length===1?cars[0]:null}
+function saveFormDates(){const car=formCar(),d=formDates();if(!car||!Object.keys(d).some(k=>d[k]!==car[k]))return null;const upd={...car,...d};putCar(upd);return upd}
+function editDoc(id,k){const car=cars.find(x=>x.id===id);if(!car)return;show('param');openForm(car);backHoy=true;const i=$(k==='rtm'?'#pRtm':'#pSoat');i.focus({preventScroll:true});i.closest('fieldset').scrollIntoView({block:'center'})}
+$('#docs').addEventListener('click',e=>{const b=e.target.closest('[data-doc]');if(b)editDoc(b.dataset.car,b.dataset.doc)});
 $('#pform').addEventListener('submit',e=>{e.preventDefault();const plate=$('#pPlate').value.toUpperCase().replace(/[^A-Z0-9]/g,''),msg=$('#pMsg');
+ if(!editId&&formCar()){const x=saveFormDates();if(x){openForm(null);msg.textContent='Fechas guardadas para '+plateTxt(x.plate)+'. Lo demás se cambia con Editar.';return}}
  if(plate.length<4||!/\d/.test(plate)){msg.textContent='Escribe una placa válida, por ejemplo ABC123.';$('#pPlate').focus();return}
  const id=plate.toLowerCase();if(id!==editId&&cars.some(c=>c.id===id)){msg.textContent='Esa placa ya está registrada. Edítala desde la lista.';return}
  const okd=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'',reg=$('#pReg').value,city=$('#pSame').checked?reg:$('#pCity').value;
@@ -1003,7 +1012,7 @@ $('#pform').addEventListener('submit',e=>{e.preventDefault();const plate=$('#pPl
  const was=editId,wasActive=!activeId||activeId===was;
  if(was&&was!==id){cars=cars.filter(x=>x.id!==was);store.set('cars',cars);if(dbCol)dbCol.doc(was).delete().catch(()=>{})}
  putCar(car);if(wasActive)setActive(id);
- openForm(null);msg.textContent=(was?'Cambios guardados: ':'Vehículo guardado: ')+plateTxt(plate)+'.'});
+ const back=backHoy;openForm(null);if(back){show('hoy');scrollTo({top:0});return}msg.textContent=(was?'Cambios guardados: ':'Vehículo guardado: ')+plateTxt(plate)+'.'});
 const editCar=id=>{const car=cars.find(x=>x.id===id);if(!car)return;show('param');openForm(car);setTimeout(()=>$('#pform').scrollIntoView({behavior:'smooth',block:'start'}),50)};
 $('#vlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.use){setActive(b.dataset.use);$('#pMsg').textContent=''}
@@ -1085,7 +1094,7 @@ async function loadRules(fresh){
 
 // ---------- Navegación, tema, eventos ----------
 const VIEWS=['hoy','viaje','avisos','param','reglas'];
-function show(v){if(v==='garaje')v='avisos';if(!VIEWS.includes(v))v='hoy';VIEWS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v)});document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);requestAnimationFrame(()=>{drawHoy&&drawHoy();drawViaje&&drawViaje()})}
+function show(v){if(v==='garaje')v='avisos';if(!VIEWS.includes(v))v='hoy';if(v!=='param'&&$('#v-param').classList.contains('on')){if(saveFormDates()||editId)openForm(null)}VIEWS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v)});document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);requestAnimationFrame(()=>{drawHoy&&drawHoy();drawViaje&&drawViaje()})}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.v);scrollTo({top:0})}));
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 const THEMES=['auto','claro','oscuro'];let theme=store.get('theme','auto');
