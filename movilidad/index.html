@@ -196,6 +196,9 @@ select,input[type=text],input[type=date]{width:100%;font-size:16px;padding:10px 
 .dot{width:30px;height:30px;border-radius:50%;background:var(--yel);color:#111;border:2px solid #111;display:grid;place-items:center;font-weight:800;margin-bottom:8px}
 .ttb{font:800 clamp(34px,5vw,44px)/1.05 "Barlow Condensed",sans-serif;margin-top:6px}.tts{margin-top:4px}
 .ttl{list-style:none;margin:12px 0 0;padding:0}.ttl li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.ttl b{white-space:nowrap}
+.towns{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 0}.towns li{display:flex;align-items:center;font-size:15px;line-height:1.3}.towns li:not(:last-child)::after{content:"›";color:var(--mut);margin:0 7px;font-weight:700}
+.towns li.no{color:var(--stop);font-weight:700}.towns li.ok{color:var(--go);font-weight:700}.towns li.unk{color:var(--amb);font-weight:700}.tnh{margin:16px 0 0;font-size:15px;color:var(--mut)}
+.mapc .rt{fill:none;stroke-linecap:round;stroke-linejoin:round}.mapc .via{fill:var(--card);stroke:var(--ink);stroke-width:2}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -323,7 +326,10 @@ td.ok{color:var(--go);font-weight:600}
 <div class="hero" id="tripHero"></div>
 <div class="card" id="tripTime" aria-live="polite" hidden></div>
 </div>
+<div class="stack">
 <div class="card"><div class="mapc" id="mapViaje" style="min-height:480px"></div></div>
+<div class="card" id="townCard" hidden></div>
+</div>
 </div>
 <div class="card" id="entryCard" hidden></div>
 <div class="card"><h3 style="margin-bottom:10px">Día por día</h3><div class="scroll" id="tripTable"></div></div>
@@ -587,7 +593,7 @@ function makeMap(el,mode){
  el.innerHTML='';
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('role','img');svg.setAttribute('aria-label','Mapa de Colombia');el.appendChild(svg);
  const ui=document.createElement('div');ui.className='mapui';
- ui.innerHTML=`<input type="search" list="muniList" placeholder="${mode==='hoy'?'Buscar municipio':'Agregar parada'}" aria-label="Buscar municipio en el mapa" autocomplete="off"><div class="zb"><button type="button" data-z="in" aria-label="Acercar">+</button><button type="button" data-z="out" aria-label="Alejar">−</button><button type="button" data-z="reset" aria-label="Ver todo el país">⤢</button></div>`;
+ ui.innerHTML=`<input type="search" list="muniList" placeholder="${mode==='hoy'?'Buscar municipio':'Agregar parada'}" aria-label="Buscar municipio en el mapa" autocomplete="off"><div class="zb"><button type="button" data-z="in" aria-label="Acercar">+</button><button type="button" data-z="out" aria-label="Alejar">−</button><button type="button" data-z="reset" aria-label="${mode==='hoy'?'Ver todo el país':'Ver la ruta o todo el país'}">⤢</button></div>`;
  el.appendChild(ui);
  const tip=document.createElement('div');tip.className='maptip';el.appendChild(tip);
  const B={minLon:-79.3,maxLon:-66.6,minLat:-4.4,maxLat:12.7};
@@ -604,25 +610,38 @@ function makeMap(el,mode){
  function zoomAt(f,cx,cy){const nk=Math.min(40,Math.max(1,k*f));tx=cx-(cx-tx)*nk/k;ty=cy-(cy-ty)*nk/k;k=nk;clampV();sched()}
  function sched(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw()})}
  function focus(id,minK){layout();const c=byId(id);if(!c||c.lat==null||!W)return;const [bx,by]=base(c.lat,c.lon);k=Math.max(k,minK||5);tx=W/2-bx*k;ty=(H+10)/2-by*k;clampV();draw()}
+ // Encuadra la ruta completa cuando cambia (o con el botón ⤢).
+ let fitKey='';
+ function fit(){const c=(mode==='viaje'?recorrido():[]).flatMap(l=>l.line.map(p=>p.c)).filter(c=>c.lat!=null).map(c=>base(c.lat,c.lon));if(!c.length)return false;
+  const xs=c.map(p=>p[0]),ys=c.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),L=46,R=108,A=84,Z=74;
+  k=Math.max(1,Math.min(14,(W-L-R)/Math.max(x1-x0,.01),(H-A-Z)/Math.max(y1-y0,.01)));tx=L+(W-L-R)/2-(x0+x1)/2*k;ty=A+(H-A-Z)/2-(y0+y1)/2*k;clampV();return true}
  function draw(){
   if(!el.clientWidth||!el.clientHeight)return;layout();
+  if(mode==='viaje'&&fitKey!==route.join('|')){fitKey=route.join('|');fit()}
   const m=mapModel(mode),inV=(x,y,pd)=>x>-pd&&y>-pd&&x<W+pd&&y<H+pd;pts=[];
   let h=`<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${k.toFixed(4)})"><path class="land" d="${path}"/></g>`;
-  if(m.route.length>1){const rp=m.route.map(id=>{const c=byId(id);return c&&c.lat!=null?scr(c.lat,c.lon):null}).filter(Boolean);if(rp.length>1)h+=`<polyline points="${rp.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" opacity=".7"/>`}
-  const labels=[];
+  const legs=m.legs||[],via=new Map(),P=c=>scr(c.lat,c.lon).map(v=>v.toFixed(1)).join(' ');
+  legs.forEach(l=>l.via.forEach(x=>via.set(placeId(x),x)));
+  if(legs.length){let on='',off='';legs.forEach(l=>l.line.forEach((p,i)=>{if(!i||p.c.lat==null||l.line[i-1].c.lat==null)return;const sg='M'+P(l.line[i-1].c)+'L'+P(p.c);if(p.dash)off+=sg;else on+=i>1&&!l.line[i-1].dash&&on?'L'+P(p.c):sg}));
+   if(on)h+=`<path class="rt" d="${on}" stroke="var(--card)" stroke-width="8"/><path class="rt" d="${on}" stroke="var(--ink)" stroke-width="4"/>`;
+   if(off)h+=`<path class="rt" d="${off}" stroke="var(--ink)" stroke-width="3" stroke-dasharray="2 8"/>`}
+  const labels=[];let vh='';
   if(k>=5){const ruleD=new Set(CITIES.map(c=>c.dane).filter(Boolean)),r=k>=9?5:3.5;let n=0;
    MUNIS.forEach(mu=>{if(ruleD.has(mu[0])||mu[3]==null)return;const [x,y]=scr(mu[3],mu[4]);if(!inV(x,y,8))return;pts.push({id:mu[0],x,y,hit:16,pri:0});h+=`<circle class="mdot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`;n++;
-    if(k>=9)labels.push({id:mu[0],x,y,r,t:mu[1],pri:1,m:true})})}
+    if(k>=(m.legs&&m.legs.length?16:9))labels.push({id:mu[0],x,y,r,t:mu[1],pri:1,m:true})})}
   const places=CITIES.slice();[m.sel,regId,...m.route].forEach(id=>{const c=id&&id!=='otro'&&byId(id);if(c&&!places.includes(c))places.push(c)});
   const marks=[];
+  via.forEach((code,id)=>{const c=byId(id);if(c.lat==null||CITIES.includes(c)||m.route.includes(id))return;const [x,y]=scr(c.lat,c.lon);if(!inV(x,y,8))return;const st=m.state[id];
+   pts.push({id:code,x,y,hit:18,pri:.5});vh+=`<circle class="via" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${st?6:4}"${st?` style="fill:${st==='no'?'var(--stop)':st==='free'?'var(--go)':'var(--amb)'};stroke:var(--card)"`:''}/>`;
+   labels.push({id:code,x,y,r:5,t:c.name,pri:st?7:5,m:true,v:true})});
   places.forEach(c=>{if(c.lat==null)return;const [x,y]=scr(c.lat,c.lon);if(!inV(x,y,30))return;
    const st=m.state[c.id],inR=m.route.includes(c.id),sel=c.id===m.sel,isRule=CITIES.includes(c);
    if(!isRule&&!sel&&!inR&&c.id!==regId)return;
    const r=sel?12:inR?11:k<2?7:9;pts.push({id:c.id,x,y,hit:24,pri:1});
    marks.push({c,x,y,r,sel,inR,st});
-   labels.push({id:c.id,x,y,r,t:short(c),pri:sel||inR||c.id===hover?9:MAJOR.has(c.id)?3:2,force:sel||inR||c.id===hover});
+   labels.push({id:c.id,x,y,r,t:short(c),v:via.has(c.id),pri:sel||inR||c.id===hover?9:via.has(c.id)?8:MAJOR.has(c.id)?3:2,force:sel||inR||c.id===hover});
   });
-  marks.sort((a,b)=>(a.sel||a.inR)-(b.sel||b.inR)).forEach(({c,x,y,r,sel,inR,st})=>{
+  h+=vh;marks.sort((a,b)=>(a.sel||a.inR)-(b.sel||b.inR)).forEach(({c,x,y,r,sel,inR,st})=>{
    const fill=st==='no'?'var(--stop)':st==='unk'?'var(--amb)':st==='free'?'var(--go)':'var(--mut)';
    if(sel)h+=`<circle class="ring" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r+5}"/>`;
    h+=`<circle class="mk" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}"/>`;
@@ -630,8 +649,8 @@ function makeMap(el,mode){
   });
   if(hover){const p=pts.find(q=>q.id===hover);if(p&&!labels.some(l=>l.id===hover)){const mu=MUNI[hover];if(mu)labels.push({id:hover,x:p.x,y:p.y,r:5,t:mu[1],pri:9,force:true,m:true})}else labels.forEach(l=>{if(l.id===hover){l.force=true;l.pri=9}})}
   const boxes=[[0,0,W,58],[W-60,0,W,196],[0,H-48,W,H]],ov=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
-  labels.sort((a,b)=>b.pri-a.pri);let lc=0;
-  labels.forEach(l=>{if(!l.force&&(k<1.8||(l.m&&lc>70)))return;const w=l.t.length*(l.force?8.2:7)+4,hh=16;
+  marks.forEach(q=>{if(q.inR)boxes.push([q.x-q.r,q.y-q.r,q.x+q.r,q.y+q.r])});labels.sort((a,b)=>b.pri-a.pri);let lc=0;
+  labels.forEach(l=>{if(!l.force&&!l.v&&(k<1.8||(l.m&&lc>70)))return;const w=l.t.length*(l.force?8.2:7)+4,hh=16;
    const opts=[[l.x+l.r+5,l.y-hh/2,'start'],[l.x-l.r-5-w,l.y-hh/2,'end'],[l.x-w/2,l.y-l.r-hh-3,'middle'],[l.x-w/2,l.y+l.r+3,'middle']];
    for(const [bx,by,an] of opts){const bb=[bx,by,bx+w,by+hh];if(!l.force&&(boxes.some(b=>ov(b,bb))||bx<0||bx+w>W))continue;
     boxes.push(bb);lc++;const txx=an==='start'?bx:an==='end'?bx+w:bx+w/2;h+=`<text class="${l.force?'s':''}${l.m?' m':''}" x="${txx.toFixed(1)}" y="${(by+12).toFixed(1)}" text-anchor="${an}">${esc(l.t)}</text>`;break}});
@@ -663,10 +682,10 @@ function makeMap(el,mode){
  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
  svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&hover&&!ptrs.size){hover=null;sched()}});
  svg.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=rel(e);zoomAt(Math.exp(-e.deltaY*(e.deltaMode?0.05:0.0018)),x,y)},{passive:false});
- ui.querySelector('.zb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;layout();if(b.dataset.z==='reset'){k=1;tx=0;ty=0;clampV();draw();return}
+ ui.querySelector('.zb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;layout();if(b.dataset.z==='reset'){if(mode==='viaje'){const o=[k,tx,ty];if(fit()&&Math.abs(o[0]-k)+Math.abs(o[1]-tx)+Math.abs(o[2]-ty)>1){draw();return}}k=1;tx=0;ty=0;clampV();draw();return}
   let cx=W/2,cy=(H+20)/2;const fc=mode==='hoy'?byId(cityId):byId(route[route.length-1]);if(fc&&fc.lat!=null&&b.dataset.z==='in'){const [x,y]=scr(fc.lat,fc.lon);if(x>0&&y>0&&x<W&&y<H){const nk=Math.min(40,k*1.8);tx=cx-(x-tx)/k*nk;ty=cy-(y-ty)/k*nk;k=nk;clampV();sched();return}}
   zoomAt(b.dataset.z==='in'?1.8:1/1.8,cx,cy)});
- const q=ui.querySelector('input');q.addEventListener('change',()=>{const id=fromSearch(q.value);if(!id)return;q.value='';q.blur();pickCity(id,mode);focus(id,mode==='hoy'?5:Math.max(k,1))});
+ const q=ui.querySelector('input');q.addEventListener('change',()=>{const id=fromSearch(q.value);if(!id)return;q.value='';q.blur();pickCity(id,mode);if(mode==='hoy')focus(id,5)});
  const ro=new ResizeObserver(()=>sched());ro.observe(el);
  draw.focus=focus;
  return draw;
@@ -676,13 +695,14 @@ function mapModel(mode){
  if(mode==='hoy'){const {c,dg}=cur();if(dg)CITIES.concat(CITIES.includes(c)?[]:[c]).forEach(x=>{const st=check(x,T(),dg.d,x.id===regId).state;state[x.id]=st==='free'||st==='no'?st:'unk'});
   tip=dg?`Placa ${dg.d} hoy: verde libre, rojo pico y placa, gris sin dato.`:'Registra tu vehículo en Parámetros para colorear el mapa.';
   return {state,route:[],sel:cityId,tip}}
- const t=tripData();if(t)t.cities.forEach(c=>{state[c.id]=t.worst[c.id]});
+ const t=tripData();Object.assign(state,pasoData(t).state);if(t)t.cities.forEach(c=>{state[c.id]=t.worst[c.id]});
  tip=t?'Ruta: '+route.map(id=>short(byId(id))).join(' → ')+'. Toca una ciudad para agregarla.':'Registra tu vehículo en Parámetros.';
- return {state,route,sel:null,tip};
+ return {state,route,sel:null,tip,legs:recorrido()};
 }
 function pickCity(id,mode){
  if(mode==='hoy'){cityId=id;fillSelects();renderHoy()}
- else{if(route[route.length-1]!==id){route.push(id);renderRoute();renderTrip()}}
+ else{if(route[route.length-1]!==id){const l=route.includes(id)?null:recorrido().find(l=>l.via.some(x=>placeId(x)===id));
+  if(l)route.splice(route.findIndex((r,i)=>r===l.a.id&&route[i+1]===l.b.id)+1,0,id);else route.push(id);renderRoute();renderTrip()}}
 }
 
 // ---------- Hoy ----------
@@ -787,24 +807,29 @@ function renderEntries(t){const el=$('#entryCard'),es=t?tripEntries(t):[];el.hid
 $('#entryCard').addEventListener('change',e=>{const x=e.target.closest('select[data-ent]');if(!x)return;const m=store.get('entradas',{})||{};m[x.dataset.ent]=x.value;store.set('entradas',m);const id=x.id;renderTrip();const f=document.getElementById(id);if(f)f.focus()});
 // ---------- Tiempo de viaje aproximado ----------
 // Vías principales: [código DANE, código DANE, km, horas en carro particular sin paradas]. Valores aproximados: se corrigen aquí.
-const VIAS=[["11001","15001",140,2.6],["15001","15238",55,1],["15238","15759",20,0.5],["15001","15759",75,1.4],["15759","85001",140,4],["15001","68679",190,3.7],["68679","68001",97,2.3],["68001","54518",124,3.4],["54518","54001",75,1.7],["68001","20710",96,1.9],["68001","68081",115,2.3],["68081","20710",120,1.9],["68081","17380",270,3.9],["20710","20011",65,1],["20011","54498",55,1.4],["54498","54001",200,5],["20011","20060",200,2.9],["20060","20001",90,1.5],["20060","47189",135,2],["47189","47001",35,0.8],["47189","08001",70,1.3],["08001","13001",125,2.2],["47001","44001",170,3],["44001","20001",170,3],["44001","44430",76,1.2],["20060","13001",290,5],["13001","70001",180,3.3],["08001","70001",220,4],["70001","23001",120,2.2],["70001","13430",85,1.6],["70001","23555",120,2],["23001","23555",52,0.9],["23555","05154",65,1],["05154","05001",285,6],["23001","05045",200,4],["05045","05837",30,0.7],["05001","05045",310,7],["11001","25875",90,2.2],["25875","73349",65,1.4],["73349","17380",35,0.6],["17380","05001",235,4.7],["73349","17001",140,3.5],["73349","73001",140,2.5],["05001","68081",290,5.8],["11001","25307",134,3],["25307","73001",65,1.2],["25307","41001",165,2.8],["73001","41001",205,3.5],["73001","63001",80,2.1],["63001","66001",45,1],["66001","17001",52,1.2],["17001","05001",195,4.5],["66001","05001",215,5],["63001","76834",105,1.9],["66001","76834",120,2.1],["76834","76111",24,0.5],["76111","76001",74,1.3],["76111","76109",120,2.5],["76001","76109",120,2.7],["76001","19001",140,2.8],["19001","52001",250,5.8],["19001","41001",265,6.5],["52001","52356",80,1.7],["52001","52835",280,5.5],["52001","86001",145,5],["86001","41551",135,2.8],["41551","41001",185,3.6],["41001","18001",240,5],["86001","18001",150,3.5],["11001","50001",125,2.8],["50001","85001",260,4.5],["50001","95001",290,5],["50001","50568",195,3.2],["85001","81001",330,6.5],["05001","27001",230,6.5],["27001","66001",240,6.5]];
+const VIAS=[["11001","15001",140,2.6],["15001","15238",55,1],["15238","15759",20,0.5],["15001","15759",75,1.4],["15001","68679",190,3.7],["68679","68001",97,2.3],["68001","54518",124,3.4],["54518","54001",75,1.7],["68001","20710",96,1.9],["68001","68081",115,2.3],["68081","20710",120,1.9],["68081","17380",270,3.9],["20710","20011",65,1],["20011","54498",55,1.4],["54498","54001",200,5],["20011","20060",200,2.9],["20060","20001",90,1.5],["20060","47189",135,2],["47189","47001",35,0.8],["47189","08001",70,1.3],["08001","13001",125,2.2],["47001","44001",170,3],["44001","20001",170,3],["44001","44430",76,1.2],["20060","13001",290,5],["13001","70001",180,3.3],["08001","70001",220,4],["70001","23001",120,2.2],["70001","13430",85,1.6],["70001","23555",120,2],["23001","23555",52,0.9],["23555","05154",65,1],["05154","05001",285,6],["23001","05045",200,4],["05045","05837",30,0.7],["05001","05045",310,7],["11001","25875",90,2.2],["25875","73349",65,1.4],["73349","17380",35,0.6],["17380","05001",235,4.7],["05001","68081",290,5.8],["11001","25307",134,3],["25307","73001",65,1.2],["25307","41001",165,2.8],["73001","41001",205,3.5],["73001","63001",80,2.1],["63001","66001",45,1],["66001","17001",52,1.2],["17001","05001",195,4.5],["66001","05001",215,5],["63001","76834",105,1.9],["66001","76834",120,2.1],["76834","76111",24,0.5],["76111","76001",74,1.3],["76111","76109",120,2.5],["76001","76109",120,2.7],["76001","19001",140,2.8],["19001","52001",250,5.8],["52001","52356",80,1.7],["52001","52835",280,5.5],["52001","86001",145,5],["86001","41551",135,2.8],["86001","18001",150,3.5],["11001","50001",125,2.8],["50001","95001",290,5],["50001","50568",195,3.2],["85001","81001",330,6.5],["05001","27001",230,6.5],["27001","66001",240,6.5],["15759","85010",113,3.5],["85010","85001",27,0.5],["50001","85010",233,4],["41001","41349",50,0.9],["41349","41026",80,1.6],["41026","41551",55,1.1],["41026","18001",110,2.5],["19001","41349",215,5.6],["73349","73443",20,0.4],["73443","17001",120,3.1],["73443","73001",120,2.1],["17380","20710",370,5.5],["11001","15176",140,2.9],["15176","15001",75,1.8],["15638","15407",6,0.2],["05318","05615",17,0.4],["05440","05321",47,1.2],["70823","70820",20,0.4],["70820","70221",18,0.35],["25473","25386",45,1.2],["25386","25307",70,1.7],["41551","41668",35,0.8],["11001","25269",45,1.2],["25269","25875",50,1.2]];
 // Municipios sin carretera al resto del país (se llega por río, mar o avión).
 const SIN_VIA=["27495","27075","27372","27077","27006","27800","27099","27250","27150","27425","05873","05475","19318","19809","19418","52473","52250","52390","52696","52490","52520","18756","86573","95200"];
 const SIN_VIA_DEPT=['amazonas','vaupes','guainia'];
 const PLANO=['atlantico','bolivar','magdalena','cesar','la guajira','sucre','cordoba','meta','casanare','arauca','vichada','valle del cauca'];
-const VIA_G={};VIAS.forEach(([a,b,k,h])=>{(VIA_G[a]=VIA_G[a]||[]).push([b,k,h]);(VIA_G[b]=VIA_G[b]||[]).push([a,k,h])});
+// Pueblos y ciudades por donde pasa cada vía de VIAS, en orden ("origen-destino": códigos DANE). Se corrigen aquí.
+const VIA_PASA={"11001-15001":"25175 25758 25817 25295 25736 25183 25873 15861","15001-15238":"15516","15238-15759":"15806","15001-15759":"15516 15238 15806","15759-85010":"15518","15001-68679":"15051 15469 68077 15686 68500 68755 68549","68679-68001":"68229 68051 68547 68276","54518-54001":"54520 54405","68001-20710":"68615 68255 54385","68001-68081":"68307 68406","68081-17380":"15572 25572","17380-20710":"25572 15572","20710-20011":"20770","20011-54498":"20614","54498-54001":"54003 54720 54261","20011-20060":"20550 20517 20228","20060-47189":"20238 47288 47053","47189-08001":"47570","08001-13001":"08573","44001-20001":"44378 44078 44279 44650 44874 44855 44420 20621","20060-13001":"47555 13894 13244 13654 13657 13052 13836","13001-70001":"13836 13052 13442 70713 70823","08001-70001":"08758 08433 08634 08685 08520 08560 08137 13140 13657 13654 13244 70508 70418 70215","70001-23001":"70670 23182 23660 23189 23162","70001-13430":"70215 70418","70001-23555":"70670 23182 23660","23555-05154":"23079 23350","05154-05001":"05120 05790 05854 05887 05686 05237 05308 05212 05088","23001-05045":"05051 05659 05490 05837","05001-05045":"05656 05042 05138 05842 05234 05480 05172 05147","11001-25875":"25260 25658 25402","25875-73349":"25320","17380-05001":"05697 05440 05318","73443-17001":"73283","73443-73001":"73055 73408 73861 73026","05001-68081":"05088 05212 05308 05079 05190 05579","11001-25307":"25754 25312 25743 25290 73449 25612","25307-73001":"73275","25307-41001":"73275 73268 73319 73671 73483 41016","73001-41001":"73268 73319 73671 73483 41016","73001-63001":"73124 63130","63001-66001":"63190","66001-17001":"66170 66682 17174","17001-05001":"05390 05679 05129 05380 05631 05360 05266","66001-05001":"66400 05390 05679 05129 05380 05631 05360 05266","63001-76834":"63401 76113 76036","66001-76834":"76147 76497 76403 76895 76113 76036","76834-76111":"76670","76111-76001":"76318 76248 76520","76111-76109":"76890","76001-76109":"76233","76001-19001":"76364 19698 19548","19001-52001":"19807 19622 19532 52240","19001-41349":"19824 19355 41396 41518","52001-52356":"52788","52001-52835":"52788 52838 52435 52612","52001-86001":"86760 86219 86749 86755","41026-41551":"41807","41001-41349":"41132","41349-41026":"41306 41298","41026-18001":"41770","11001-25269":"25473 25430","25269-25875":"25019","11001-15176":"25175 25126 25899 25200 25781 25843 25745","15176-15001":"15808 15776 15638","05440-05321":"05541","25386-25307":"25035 25599 25815","86001-18001":"18610 18094 18479","11001-50001":"25178 25151 25594 25335","50001-85010":"50606 50226 25530 85440 85162","50001-95001":"50006 50318 50689 50313 50287 50450","50001-50568":"50573","85001-81001":"85263 85250 85125 81794","05001-27001":"05266 05360 05631 05380 05129 05030 05101 27245","27001-66001":"27160 27787 66572 66400"};
 function lineKm(a,b){const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))}
+// Cada vía se parte en sus pueblos; los km y las horas se reparten según la distancia entre ellos.
+const VIA_G={};VIAS.forEach(([a,b,k,h])=>{const p=[a,...(VIA_PASA[a+'-'+b]||'').split(' ').filter(x=>MUNI[x]),b],q=p.map(x=>({lat:MUNI[x][3],lon:MUNI[x][4]})),
+ d=q.slice(1).map((x,i)=>lineKm(q[i],x)),tot=d.reduce((x,y)=>x+y,0);
+ d.forEach((x,i)=>{const f=x/tot,u=p[i],v=p[i+1];(VIA_G[u]=VIA_G[u]||[]).push([v,k*f,h*f]);(VIA_G[v]=VIA_G[v]||[]).push([u,k*f,h*f])})});
 const sinVia=c=>{const d=fold(deptOf(c));return SIN_VIA_DEPT.includes(d)||/san andres/.test(d)||SIN_VIA.includes(c.dane)};
 // Tramo corto fuera de las vías principales: línea recta corregida por curvas y terreno.
 function tramo(a,b){const f=[a,b].filter(c=>PLANO.includes(fold(deptOf(c)))).length/2,l=lineKm(a,b),k=l*(l<30?1.3:1.5-.2*f);return [k,k/(38+14*f)+.15]}
-// Ruta más rápida entre dos lugares: {k: km, h: horas}, 'mismo' si es el mismo sitio o null si no hay carretera.
+// Ruta más rápida entre dos lugares: {k: km, h: horas, p: códigos DANE por donde pasa}, 'mismo' si es el mismo sitio o null si no hay carretera.
 function tiempoRuta(a,b){if(!a||!b||a.lat==null||b.lat==null||sinVia(a)||sinVia(b))return null;if(a.id===b.id)return 'mismo';
- const ends=c=>VIA_G[c.dane]?[[c.dane,0,0]]:Object.keys(VIA_G).map(n=>[n,lineKm(c,byId(placeId(n)))]).sort((x,y)=>x[1]-y[1]).slice(0,5).filter(x=>x[1]<260).map(([n])=>[n,...tramo(c,byId(placeId(n)))]);
+ const ends=c=>VIA_G[c.dane]?[[c.dane,0,0]]:Object.keys(VIA_G).map(n=>[n,lineKm(c,byId(placeId(n)))]).sort((x,y)=>x[1]-y[1]).slice(0,8).filter(x=>x[1]<260).map(([n])=>[n,...tramo(c,byId(placeId(n)))]);
  const D={},done=new Set(),fin={};ends(a).forEach(([n,k,h])=>D[n]={k,h});ends(b).forEach(([n,k,h])=>fin[n]={k,h});
- let best=null;if(!(VIA_G[a.dane]&&VIA_G[b.dane])&&lineKm(a,b)<130){const [k,h]=tramo(a,b);best={k,h}}
+ let best=null;if(!(VIA_G[a.dane]&&VIA_G[b.dane])&&lineKm(a,b)<130){const [k,h]=tramo(a,b);best={k,h,p:[]}}
  for(;;){const n=Object.keys(D).filter(x=>!done.has(x)).sort((x,y)=>D[x].h-D[y].h)[0];if(!n||best&&D[n].h>=best.h)break;done.add(n);
-  if(fin[n]&&(!best||D[n].h+fin[n].h<best.h))best={k:D[n].k+fin[n].k,h:D[n].h+fin[n].h};
-  VIA_G[n].forEach(([m,k,h])=>{if(!D[m]||D[n].h+h<D[m].h)D[m]={k:D[n].k+k,h:D[n].h+h}})}
+  if(fin[n]&&(!best||D[n].h+fin[n].h<best.h)){const p=[];for(let x=n;x;x=D[x].o)p.unshift(x);best={k:D[n].k+fin[n].k,h:D[n].h+fin[n].h,p}}
+  VIA_G[n].forEach(([m,k,h])=>{if(!D[m]||D[n].h+h<D[m].h)D[m]={k:D[n].k+k,h:D[n].h+h,o:n}})}
  return best}
 const durMin=h=>{const st=h<1?5:h<4?15:30;return Math.max(10,Math.round(h*60/st)*st)};
 const durTxt=m=>{const H=Math.floor(m/60),r=m%60;return (H?H+' h':'')+(r?(H?' ':'')+r+' min':'')};
@@ -819,6 +844,33 @@ function renderTiempo(){const el=$('#tripTime'),cs=route.map(byId).filter(Boolea
   (legs.length>1&&ok.length?'<ul class="ttl">'+ok.map(l=>'<li><span>'+esc(short(l.a)+' a '+short(l.b))+'</span><b>'+durTxt(l.m)+' · '+kmTxt(l.km)+'</b></li>').join('')+'</ul>':'')+
   (h>540&&!bad.length?'<p class="note"><b>Es un viaje largo:</b> conviene partirlo en dos días o turnarse al volante.</p>':'')+
   (ok.length?'<p class="note">Es un cálculo aproximado, no mira el tráfico, los derrumbes ni los cierres del momento. Antes de salir revisa Waze o Google Maps.</p>':'')}
+// ---------- Pueblos del recorrido ----------
+// El pico y placa de Medellín es metropolitano: estos municipios usan su fila mientras no tengan una propia.
+const ABURRA=['05088','05360','05266','05631','05380','05129','05212','05308','05079'];
+const reglaDe=code=>ruleByDane(code)||(ABURRA.includes(code)?ruleByDane('05001'):null);
+let _rec=null,_recKey='';
+// Un tramo por cada par de paradas: via = códigos por donde pasa (sin las paradas), line = puntos para el mapa.
+function recorrido(){const key=route.join('|')+'#'+CITIES.length;if(key===_recKey)return _rec;_recKey=key;const cs=route.map(byId).filter(Boolean);
+ return _rec=cs.slice(1).map((b,i)=>{const a=cs[i],r=tiempoRuta(a,b);if(r==='mismo')return null;if(!r)return {a,b,i,none:true,via:[],line:[{c:a},{c:b,dash:true}]};
+  const line=[{c:a}];r.p.forEach((x,j)=>{if(x!==a.dane&&x!==b.dane)line.push({c:byId(placeId(x)),code:x,dash:j===0})});line.push({c:b,dash:!r.p.length||r.p[r.p.length-1]!==b.dane});
+  return {a,b,i,line,via:r.p.filter(x=>x!==a.dane&&x!==b.dane),dash:line.some(p=>p.dash)}}).filter(Boolean)}
+// Medidas de los sitios de paso, el día de salida y el de regreso. Las paradas ya salen en "Día por día".
+function pasoData(t){const m=new Map(),stops=new Set(route.map(id=>byId(id)).filter(Boolean).map(c=>c.id)),st={};
+ recorrido().forEach(l=>l.via.forEach(code=>{const c=reglaDe(code);if(!c)return;if(!m.has(c.id))m.set(c.id,{c,codes:new Set(),stop:stops.has(c.id)});m.get(c.id).codes.add(code)}));
+ const out=[...m.values()];
+ out.forEach(o=>{o.days=t?(key(t.a)===key(t.b)?[t.a]:[t.a,t.b]).map(d=>({d,x:check(o.c,d,t.dg.d,o.c.id===regId)})):[];
+  const s=o.days.map(y=>y.x.state);o.state=!s.length?null:s.includes('no')?'no':s.every(v=>v==='free')?'free':'unk';o.codes.forEach(code=>st[placeId(code)]=o.state)});
+ return {list:out.filter(o=>!o.stop),state:st}}
+const alerta=o=>o.days.some(y=>y.x.state==='no'||y.x.state==='reg');
+const pasoNom=o=>{const n=[...o.codes].filter(x=>x!==o.c.dane).map(x=>MUNI[x][1]);return n.length?(o.codes.has(o.c.dane)?[short(o.c),...n]:n):[short(o.c)]};
+function renderPueblos(t){const el=$('#townCard'),ls=recorrido(),pd=pasoData(t);el.hidden=!ls.length;if(!ls.length){el.innerHTML='';return}
+ const n=new Set(ls.flatMap(l=>l.via)).size,cls=s=>s==='no'?'no':s==='free'?'ok':s==='unk'?'unk':'',stop=c=>'<b>'+esc(short(c))+'</b>';
+ el.innerHTML='<h3>Por dónde pasas</h3>'+(n?'<p class="note" style="margin-top:4px">'+n+(n>1?' ciudades y pueblos':' municipio')+(n>1?' en el camino, en orden.':' en el camino.')+(t?'':' Registra tu vehículo para ver si tienen pico y placa.')+'</p>':'')+
+  pd.list.filter(alerta).map(o=>'<div class="detail '+(o.state==='no'?'no':'unk')+'"><b>'+esc(list(pasoNom(o)))+'</b>'+o.days.map(y=>'<div>'+esc(WD[y.d.getDay()]+' '+y.d.getDate()+' '+MO[y.d.getMonth()]+': '+(y.x.state==='no'?'pico y placa '+hfmt(y.x.hours):y.x.state==='reg'?'no entres de '+hfmt(y.x.hours):y.x.state==='free'?'libre para tu placa':stTxt(y.x).toLowerCase()))+'</div>').join('')+(o.c.dane==='05001'&&[...o.codes].some(x=>x!=='05001')?'<div class="note">Medida metropolitana: confirma si cada municipio la aplica igual.</div>':'')+'</div>').join('')+
+  [['free','Libres para tu placa'],['unk','Por confirmar']].map(([s,x])=>{const g=pd.list.filter(o=>o.state===s&&!alerta(o));return g.length?'<div class="detail '+(s==='unk'?'unk':'')+'"><b>'+x+'</b><div>'+esc(list(g.flatMap(pasoNom)))+'</div></div>':''}).join('')+
+  ls.map(l=>(ls.length>1?'<h4 class="tnh">'+esc(short(l.a)+' a '+short(l.b))+'</h4>':'')+(l.none?'<p class="note">Sin carretera regular entre estos dos lugares.</p>':
+   l.via.length?'<ol class="towns"><li>'+stop(l.a)+'</li>'+l.via.map(x=>{const s=cls(pd.state[placeId(x)]);return '<li'+(s?' class="'+s+'"':'')+'>'+esc(short(byId(placeId(x))))+'</li>'}).join('')+'<li>'+stop(l.b)+'</li></ol>':'<p class="note">Sin pueblos intermedios registrados en este tramo.</p>')).join('')+
+  '<p class="note">'+(ls.some(l=>l.dash)?'La línea punteada del mapa es un tramo por vía secundaria: ahí la vía es supuesta y no listamos los pueblos. ':'')+'Recorrido aproximado por la vía principal; Waze o Google Maps pueden llevarte por otra. Los pueblos sin color no tienen medida registrada en la app.</p>'}
 // ---------- Buscador de paradas (Viaje) ----------
 const fold=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9ñ ]+/g,' ').replace(/\s+/g,' ').trim();
 let AC_IDX=null;
@@ -850,12 +902,12 @@ function renderRoute(){
 }
 function renderTrip(){
  store.set('route',route);store.set('t1',$('#t1').value);store.set('t2',$('#t2').value);
- renderTiempo();const t=tripData(),hero=$('#tripHero'),tb=$('#tripTable');$('#tripPlate').textContent=$('#plate').value?plateTxt($('#plate').value):'sin vehículo';
+ renderTiempo();const t=tripData(),paso=pasoData(t).list.filter(alerta);renderPueblos(t);const hero=$('#tripHero'),tb=$('#tripTable');$('#tripPlate').textContent=$('#plate').value?plateTxt($('#plate').value):'sin vehículo';
  if(!t){hero.className='hero unk';hero.innerHTML='<div class="big">Falta tu vehículo</div><div class="sub">Regístralo en Parámetros.</div>';tb.innerHTML='';renderEntries(null);drawViaje&&drawViaje();renderAlerts();return}
  renderEntries(t);const ents=tripEntries(t).filter(e=>e.hit);
- const unk=ents.length||Object.values(t.worst).includes('unk');
+ const unk=ents.length||paso.length||Object.values(t.worst).includes('unk');
  hero.className='hero '+(t.blocked.length?'no':unk?'unk':'');
- hero.innerHTML=`<div class="big">${t.blocked.length?t.blocked.length+(t.blocked.length>1?' días':' día')+' con pico y placa':ents.length?'Cuida la hora de entrada':'Ruta sin pico y placa'}</div><div class="sub">Placa terminada en ${t.dg.d}, del ${esc(long(t.a))} al ${esc(long(t.b))}.</div>${t.blocked.length?'<div class="tm">'+t.blocked.map(b=>esc(short(b.c)+', '+WD[b.d.getDay()]+' '+b.d.getDate()+': '+hfmt(b.x.hours))).join('<br>')+'</div>':''}${ents.map(e=>`<div class="tm">${esc(e.tit)} a ${esc(short(e.to))} el ${esc(long(e.d))}: ${e.day==='prob'?'debe regir':'hay'} pico y placa regional. No entres de ${esc(dot(hfmt(regHours(t.dg.d))))}</div>`).join('')}${t.rows.some(r=>r.cells.some(x=>!['no','free','reg'].includes(x.state)))?'<div class="tm">Algunos días están por confirmar o tienen medida especial.</div>':''}`;
+ hero.innerHTML=`<div class="big">${t.blocked.length?t.blocked.length+(t.blocked.length>1?' días':' día')+' con pico y placa':ents.length?'Cuida la hora de entrada':paso.length?'Cuida la hora de paso':'Ruta sin pico y placa'}</div><div class="sub">Placa terminada en ${t.dg.d}, del ${esc(long(t.a))} al ${esc(long(t.b))}.</div>${t.blocked.length?'<div class="tm">'+t.blocked.map(b=>esc(short(b.c)+', '+WD[b.d.getDay()]+' '+b.d.getDate()+': '+hfmt(b.x.hours))).join('<br>')+'</div>':''}${ents.map(e=>`<div class="tm">${esc(e.tit)} a ${esc(short(e.to))} el ${esc(long(e.d))}: ${e.day==='prob'?'debe regir':'hay'} pico y placa regional. No entres de ${esc(dot(hfmt(regHours(t.dg.d))))}</div>`).join('')}${paso.map(o=>`<div class="tm">Pasas por ${esc(list(pasoNom(o)))}: ${o.days.filter(y=>y.x.state==='no'||y.x.state==='reg').map(y=>esc(WD[y.d.getDay()]+' '+y.d.getDate()+', '+(y.x.state==='reg'?'no entres de ':'pico y placa ')+hfmt(y.x.hours))).join('; ')}</div>`).join('')}${t.rows.some(r=>r.cells.some(x=>!['no','free','reg'].includes(x.state)))?'<div class="tm">Algunos días están por confirmar o tienen medida especial.</div>':''}`;
  tb.innerHTML='<table class="tt"><thead><tr><th>Día</th>'+t.cities.map(c=>`<th>${esc(short(c))}</th>`).join('')+'</tr></thead><tbody>'+t.rows.map(r=>`<tr><td style="white-space:nowrap"><b>${WD[r.d.getDay()].slice(0,3)} ${r.d.getDate()} ${MO[r.d.getMonth()]}</b></td>`+r.cells.map((x,i)=>`<td data-l="${esc(short(t.cities[i]))}" class="${x.state==='no'?'no':x.state==='free'?'ok':'unk'}">${esc(x.state==='no'?hfmt(x.hours):x.state==='reg'?'Regional: no entrar '+hfmt(x.hours):stTxt(x))}</td>`).join('')+'</tr>').join('')+'</tbody></table>'+(t.n===31?'<p class="note">Mostramos máximo 31 días.</p>':'');
  drawViaje&&drawViaje();renderAlerts();
 }
